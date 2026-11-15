@@ -342,7 +342,7 @@ class Reader:
         for dset in ["iv"]:
             comp = self.h5file["harvest"][dset].compression
             opts = self.h5file["harvest"][dset].compression_opts
-            if comp != "lzf":
+            if comp not in {"lzf", "gzip"}:
                 self._logger.warning(
                     "[FileValidation] unsupported compression found (%s != lzf) in '%s'",
                     comp,
