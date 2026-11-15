@@ -35,7 +35,7 @@ class Writer(Reader):
 
     DATATYPE_DEFAULT: EnergyDType = EnergyDType.ivsample
     SAMPLE_SIZE_MAX: int = 2 * 4  # IV both u4
-    COMPRESSION_DEFAULT: Compression = Compression.lzf
+    COMPRESSION_DEFAULT: Compression = Compression.gzip6
 
     @validate_call
     def __init__(
@@ -113,8 +113,9 @@ class Writer(Reader):
             raise ValueError("Window Size argument needed for ivcurve-Datatype")
 
         # show key parameters for h5-performance
-        settings = list(self.h5file.id.get_access_plist().get_cache())
-        self._logger.debug("H5Py Cache_setting=%s (_mdc, _nslots, _nbytes, _w0)", settings)
+        if self.VERBOSE_EXTRA:
+            settings = list(self.h5file.id.get_access_plist().get_cache())
+            self._logger.debug("H5Py Cache-setting=%s (_mdc, _nslots, _nbytes, _w0)", settings)
 
         super().__init__(file_path=file_path, verbose=verbose)
 
@@ -133,10 +134,12 @@ class Writer(Reader):
         self._align()
         self._refresh_file_stats()
         self._logger.debug(
-            "closing hdf5 file, %.1f s iv-data, size = %.3f MiB, rate = %.0f KiB/s",
+            "closing hdf5 file, %.1f s iv-data, size = %.3f MiB, rate = %.0f KiB/s, %s %s",
             self.runtime_s,
             self.file_size / 2**20,
             self.data_rate / 2**10,
+            self.ds.compression,
+            self.ds.compression_opts,
         )
         self.is_valid()
         self.h5file.close()
