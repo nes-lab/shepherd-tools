@@ -35,6 +35,7 @@ class Writer(Reader):
 
     DATATYPE_DEFAULT: EnergyDType = EnergyDType.ivsample
     SAMPLE_SIZE_MAX: int = 2 * 4  # IV both u4
+    COMPRESSION_DEFAULT: Compression = Compression.lzf
 
     @validate_call
     def __init__(
@@ -48,7 +49,7 @@ class Writer(Reader):
     ) -> None:
         self._modify: bool = False  # keep it simple
 
-        self._compression = compression_dict[Compression.lzf]
+        self._compression = compression_dict[self.COMPRESSION_DEFAULT]
 
         if not hasattr(self, "_logger"):
             self._logger: logging.Logger = logging.getLogger("SHPCore.HrvWriter")
@@ -171,8 +172,8 @@ class Writer(Reader):
             compression=self._compression,
             shuffle=True,
         )
-        self.ds.attrs["unit"] = "V;A"
-        self.ds.attrs["description"] = "value_SI = value_raw * gain + offset"
+        self.ds.attrs["unit"] = "uV;nA"
+        self.ds.attrs["description"] = "value_SI = value_raw * gain"
 
     @staticmethod
     def _test_endianness() -> None:

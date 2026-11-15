@@ -107,8 +107,8 @@ class Reader:
         if not hasattr(self, "_cal"):
             self._cal = CalibrationSeries(
                 # sheep skips scaling if cal is ideal (applied here)
-                voltage=CalibrationPair(gain=1e-6, offset=0),
-                current=CalibrationPair(gain=1e-9, offset=0),
+                voltage=CalibrationPair(gain=1e-6, offset=0),  # uV
+                current=CalibrationPair(gain=1e-9, offset=0),  # nA
             )
 
         self._refresh_file_stats()
