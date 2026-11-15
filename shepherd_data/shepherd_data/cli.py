@@ -484,6 +484,51 @@ def plot(
             logger.info("Plot not generated, path was already in use.")
 
 
+@cli.command(
+    short_help="Converts Energy-Environments to optimized harvesting-format for the testbed"
+)
+@click.argument("in_data", type=click.Path(exists=True, resolve_path=True))
+@click.option("--recurse", "-R", is_flag=True, help="Also consider files in sub-folders")
+@click.option("--force", "-f", is_flag=True, help="Overwrite all output-files")
+def convert_harvest(in_data: Path, *, recurse: bool = False, force: bool = False) -> None:
+    """Validate a file or directory containing shepherd-recordings."""
+    from shepherd_core.hrv_format import Writer as HrvWriter  # ruff: ignore[import-outside-top-level]
+    from tqdm import tqdm  # ruff: ignore[import-outside-top-level]
+
+    files = path_to_flist(in_data, recurse=recurse)
+
+    had_error = False
+    for file in files:
+        file_out = file.with_suffix(".hrv5")
+        if file_out.exists():
+            if force:
+                file_out.unlink()
+            else:
+                logger.info("Skipping '%s' as it already exists.", file_out.name)
+                continue
+
+        logger.info("Converting '%s' ...", file.name)
+        try:
+            with Reader(file, verbose=True) as shpr:
+                dtype = shpr.get_datatype()
+                wsamp = shpr.get_window_samples()
+                with HrvWriter(
+                    file_out, datatype=dtype, window_samples=wsamp, verbose=True
+                ) as hrvw:
+                    gen_data = tqdm(
+                        shpr.read(omit_timestamps=True),
+                        total=shpr.chunks_n,
+                        desc="Chunk",
+                        leave=False,
+                    )
+                    for _, v_, c_ in gen_data:
+                        hrvw.append_iv_data_si(voltage=v_, current=c_)
+        except (TypeError, ValueError) as xpt:
+            logger.warning("ERROR during conversion: %s", xpt)
+            continue
+    sys.exit(int(had_error))
+
+
 if __name__ == "__main__":
     logger.info("This File should not be executed like this ...")
     cli()
