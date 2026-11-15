@@ -199,8 +199,9 @@ class Writer(Reader):
                     self.h5file["data"][ds].attrs[param] = cal_data[ds][param]
 
         # show key parameters for h5-performance
-        settings = list(self.h5file.id.get_access_plist().get_cache())
-        self._logger.debug("H5Py Cache_setting=%s (_mdc, _nslots, _nbytes, _w0)", settings)
+        if self.VERBOSE_EXTRA:
+            settings = list(self.h5file.id.get_access_plist().get_cache())
+            self._logger.debug("H5Py Cache-setting=%s (_mdc, _nslots, _nbytes, _w0)", settings)
 
         super().__init__(file_path=file_path, verbose=verbose)
 

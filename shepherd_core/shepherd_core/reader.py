@@ -59,6 +59,7 @@ class Reader:
             "emulator": (EnergyDType.ivsample,),
         }
     )
+    VERBOSE_EXTRA: bool = False
 
     @validate_call
     def __init__(
@@ -106,9 +107,7 @@ class Reader:
                 msg = f"Unable to open HDF5-File '{self.file_path.name}'"
                 raise TypeError(msg) from xcp
 
-            if self.is_valid():
-                self._logger.debug("File is available now")
-            else:
+            if not self.is_valid():
                 self._logger.error(
                     "[FileValidation] File is faulty! "
                     "Will try to open but there might be dragons, for '%s'",
@@ -135,20 +134,21 @@ class Reader:
 
         self._refresh_file_stats()
 
-        if file_path is not None:
-            # file opened by this reader
+        if self._reader_opened:  # file opened by this reader
             self._logger.debug(
                 "Reading data from '%s'\n"
                 "\t- runtime %.1f s\n"
                 "\t- mode = %s\n"
                 "\t- window_size = %d\n"
-                "\t- size = %.3f MiB\n"
+                "\t- size = %.3f MiB, %s %s\n"
                 "\t- rate = %.0f KiB/s",
                 self.file_path.name,
                 self.runtime_s,
                 self.get_mode(),
                 self.get_window_samples(),
                 self.file_size / 2**20,
+                self.ds_voltage.compression,
+                self.ds_voltage.compression_opts,
                 self.data_rate / 2**10,
             )
 
@@ -227,7 +227,8 @@ class Reader:
             n_samples_per_chunk = self.CHUNK_SAMPLES_N
         end_max = int(self.samples_n // n_samples_per_chunk)
         end_n = end_max if end_n is None else min(end_n, end_max)
-        self._logger.debug("Reading chunk %d to %d from source-file", start_n, end_n)
+        if self.VERBOSE_EXTRA:
+            self._logger.debug("Reading chunk %d to %d from source-file", start_n, end_n)
         raw_ = is_raw
         wts_ = not omit_timestamps
 
@@ -600,6 +601,8 @@ class Reader:
         """Validate equal time-deltas.
 
         Unexpected time-jumps hint at a corrupted file or faulty measurement.
+
+        TODO: iterate through all groups and find timestamp-datasets & check them
 
         :return: True if OK
         """
