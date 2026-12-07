@@ -35,6 +35,7 @@ scale_pru: CalibrationSeries = CalibrationSeries(
     # time defaults to nanoseconds
 )
 
+
 def get_path_default() -> Path:
     """Provide the storage directory."""
     if Path("/var/shepherd/").exists():
