@@ -139,7 +139,7 @@ class Reader:
                 "Reading data from '%s'\n"
                 "\t- runtime %.1f s\n"
                 "\t- mode = %s\n"
-                "\t- window_size = %d\n"
+                "\t- window-size = %d\n"
                 "\t- size = %.3f MiB, %s %s\n"
                 "\t- rate = %.0f KiB/s",
                 self.file_path.name,

@@ -64,7 +64,8 @@ class Writer(Reader):
             raise ValueError(msg)
         if self._modify or force_overwrite or not file_path.exists():
             file_path = file_path.resolve()
-            self._logger.debug("Storing data to   '%s'", file_path)
+            if self.VERBOSE_EXTRA:
+                self._logger.debug("Storing data to   '%s'", file_path)
         elif file_path.exists() and not file_path.is_file():
             msg = f"Path is not a file ({file_path})"
             raise TypeError(msg)
@@ -133,13 +134,20 @@ class Writer(Reader):
     ) -> None:
         self._align()
         self._refresh_file_stats()
-        self._logger.debug(
-            "closing hdf5 file, %.1f s iv-data, size = %.3f MiB, rate = %.0f KiB/s, %s %s",
+        self._logger.debug(  # TODO: create general fn for that string?
+            "Closing hrv-file '%s'\n"
+            "\t- runtime = %.1f s %s\n"
+            "\t- window-size = %s\n"
+            "\t- size = %.3f MiB, %s %s\n"
+            "\t- rate = %.0f KiB/s",
+            self.file_path.resolve(),
             self.runtime_s,
+            self.get_datatype(),
+            self.get_window_samples(),
             self.file_size / 2**20,
-            self.data_rate / 2**10,
             self.ds.compression,
             self.ds.compression_opts,
+            self.data_rate / 2**10,
         )
         self.is_valid()
         self.h5file.close()
