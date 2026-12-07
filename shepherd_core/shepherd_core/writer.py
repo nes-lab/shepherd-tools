@@ -63,7 +63,11 @@ class Writer(Reader):
             units later.
         modify_existing: (bool) explicitly enable modifying existing file
             otherwise a unique name will be found
-        compression: (str) use either None, lzf or "1" (gzips compression level)
+        compression: (str) use either None, lzf, "1" or "6" (gzip compression level)
+        big_chunks: mixed bag of experimental setting. compresses better,
+            but also loads bigger chunks at once, so ptp might perform worse
+        h5_perf: experimental setting - used by sheep - improves cache-eviction as
+            sheep always writes consecutively & never reads back chunks
         verbose: (bool) provides more debug-info
 
     """
@@ -97,8 +101,8 @@ class Writer(Reader):
             self._compression = None
 
         if big_chunks:
-            # 1 s instead of 0.1 s (default for sheep)
-            self._CHUNK_SHAPE = (10 * Reader.CHUNK_SAMPLES_N,)
+            # enlarge - compared to 0.1 s default (for sheep)
+            self._CHUNK_SHAPE = (5 * Reader.CHUNK_SAMPLES_N,)
             # TODO: this should be aligned with optimum for beaglebone (~600k entries)
 
         if not hasattr(self, "_logger"):
