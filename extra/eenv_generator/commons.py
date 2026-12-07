@@ -28,6 +28,12 @@ from tqdm.auto import trange
 # a static seed allows scaling up node count & duration of recordings without altering the dataset
 common_seed: int = 32220789340897324098232347119065234157809
 
+# sheep can skip scaling if cal is ideal (applied here)
+scale_pru: CalibrationSeries = CalibrationSeries(
+    voltage=CalibrationPair(gain=1e-6),
+    current=CalibrationPair(gain=1e-9),
+    # time defaults to nanoseconds
+)
 
 def get_path_default() -> Path:
     """Provide the storage directory."""
@@ -157,11 +163,8 @@ class EEnvGenerator(ABC):
                     mode="harvester",
                     datatype=self.datatype,
                     window_samples=self.window_size,
-                    cal_data=CalibrationSeries(
-                        # sheep can skip scaling if cal is ideal (applied here)
-                        voltage=CalibrationPair(gain=1e-6, offset=0),
-                        current=CalibrationPair(gain=1e-9, offset=0),
-                    ),
+                    cal_data=scale_pru,
+                    h5_perf=True,
                     verbose=False,
                     big_chunks=True,
                 )
