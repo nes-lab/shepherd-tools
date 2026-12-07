@@ -25,14 +25,14 @@ class Params(BaseModel):
 
     root_path: Path = root_storage_default
     dir_name: str = "synthetic_on_off_windows"
-    duration: int = 1 * 60 * 60
+    duration: int = 4 * 60 * 60
     chunk_size: int = 10_000_000
     # custom config below
     voltages: set[float] = {2.0}
     currents: set[float] = {10e-3}
     periods: set[float] = {10e-3, 100e-3, 1, 10}
     duty_cycles: set[float] = {0.01, 0.02, 0.05, 0.1, 0.2}
-    node_count: int = 30
+    node_count: int = 40
     # 20 combinations, 20 nodes, 1h => 20*20*1 = ~400 GB
     metadata: dict[str, Any] = {
         "seed": common_seed,
