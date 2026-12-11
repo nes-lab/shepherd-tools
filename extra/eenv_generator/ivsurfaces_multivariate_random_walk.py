@@ -30,7 +30,8 @@ class Params(BaseModel):
 
     root_path: Path = root_storage_default
     dir_name: str = "synthetic_multivariate_random_walk"
-    duration: int = 4 * 60 * 60
+    duration: int = 3 * 60 * 60
+    # NOTE: 4h fail due to resource constraint (some byteIO-obj can't be resized)
     chunk_size: int = 2_000_000
     # custom config below
     node_count: int = 40
