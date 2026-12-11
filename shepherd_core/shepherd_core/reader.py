@@ -813,15 +813,17 @@ class Reader:
     ) -> None:
         from .decoder_waveform import Uart  # ruff: ignore[import-outside-top-level]
 
-        content = None
+        result = None
         try:
-            content = Uart(gpio_wf, ts_is_nanoseconds=True).get_lines()
+            result = Uart(gpio_wf).decode()
+            result.print_statistic(gpio_name)
         except (TypeError, ValueError) as xpt:
             self._logger.warning("\t-> %s", xpt)
         # with suppress(TypeError), suppress(ValueError):
 
-        if content is None:
+        if result is None:
             return
+        content = result.get_lines()
 
         path_log = self.file_path.with_suffix(f".uart.{gpio_name}.log")
         if path_log.exists():
@@ -858,7 +860,8 @@ class Reader:
             self.waveform_to_csv(pin_name, pin_wf)
 
         try:
-            return Uart(pin_wf, ts_is_nanoseconds=True).get_lines()
+            content = Uart(pin_wf).decode().get_lines()
+            return np.concatenate(content).reshape((len(content), 2))
         except TypeError:
             self._logger.error("TypeError: Extracting UART from GPIO failed - will skip file.")
             return None

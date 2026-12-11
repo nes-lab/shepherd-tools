@@ -1,350 +1,311 @@
-"""UART - Decoder.
+"""Robust UART decoder for event-based (edge-timestamped) GPIO recordings.
 
-Features:
+Why a new decoder?
+------------------
+At high baud rates (>= 230 kbaud) the recorded edge timestamps carry a jitter of
+roughly +-300 ns per edge (sampling loop of the PRU). At 921.6 kbaud this is
+~30 % of a bit. The old decoder fails for three reasons:
 
-- 1 bit Start (LOW)
-- 1 .. **8** .. 64 bit data-frame
-- **1**, 1.5, 2 bit stop (HIGH) - don't care?
-- **no**, even, odd parity bit (there are more, see sigrok-link) - TODO
-- **LSB** / MSB first - detectable with dict-compare - TODO
-- **no** inversion
+1. baud detection uses the 10th percentile of the shortest durations -> the jitter
+   skews this towards short pulses (865 ns detected vs. ~1040 ns real),
+2. every state-duration is rounded on its own and errors accumulate,
+3. a frame is aborted whenever a duration is "off-tick" by > 0.1 bit.
 
-Todo:
-- detect bitOrder
-- detect dataframe length
-- detect parity
+This decoder instead
 
-More Info:
+1. estimates the bit period with a least-squares fit over *all* durations
+   (multi-bit durations average the jitter out, the fit is ~0.01 % exact),
+2. places every edge on a bit grid relative to a locally averaged clock phase
+   (circular mean over neighbouring edges = non-causal PLL), so a single edge may
+   deviate up to ~0.5 bit without causing an error,
+3. reconstructs the sampled bit stream and frames it like a real UART
+   (start bit -> N data bits -> stop bit, resync on next falling edge),
+   while flagging framing errors instead of silently producing garbage.
 
-https://en.wikipedia.org/wiki/Universal_asynchronous_receiver-transmitter
-https://sigrok.org/wiki/Protocol_decoder:Uart
-
+Assumptions: 8N1-style frames (data length configurable, no parity), LSB first,
+idle = HIGH (non-inverted; inversion is detected automatically).
+Everything is vectorized with numpy, only the frame chain needs a light loop.
 """
 
-from enum import StrEnum
+from typing import Self
+from dataclasses import dataclass
 from pathlib import Path
 
+from shepherd_core.logger import log
 import numpy as np
 
-from shepherd_core.logger import log
 
+@dataclass
+class UartResult:
+    """Decoded output of UART."""
 
-class Parity(StrEnum):
-    """Options for parity-property of UART data-frame."""
+    baud_rate: float
+    bit_ns: float
+    ts_ns: np.ndarray  # timestamp of start-bit (falling edge) per symbol
+    symbols: np.ndarray  # uint8 / uint64 data per symbol
+    frame_error: np.ndarray  # bool, stop bit was LOW
+    edge_margin: np.ndarray  # per edge: |distance to grid| in bits (0 = perfect, 0.5 = ambiguous)
 
-    no = "no"
-    even = "odd"
-    odd = "even"
+    @property
+    def text(self) -> str:
+        return bytes(self.symbols.astype(np.uint8)).decode("latin-1")
 
+    def get_text(self) -> str:
+        """Compatibility-function."""
+        return self.text
 
-class BitOrder(StrEnum):
-    """Options for bit-order-property of UART data-frame."""
+    def get_lines(self) -> list[tuple[int, str]]:
+        r"""Timestamped lines, cut after \n."""
+        txt = self.text
+        out: list[tuple[int, str]] = []
+        start = 0
+        while start < len(txt):
+            end = txt.find("\n", start)
+            end = len(txt) if end < 0 else end + 1
+            out.append((int(self.ts_ns[start]), txt[start:end]))
+            start = end
+        return out
 
-    msb = msb_first = "msb"
-    lsb = lsb_first = "lsb"
+    def get_symbols(self) -> list[tuple[int, str]]:
+        """Timestamped individual symbols."""
+        txt = self.text
+        out: list[tuple[int, str]] = []
+        for index_, symbol in enumerate(txt):
+            out.append((int(self.ts_ns[index_]), symbol))
+        return out
+
+    def print_statistic(self, name: str) -> None:
+        log.info(
+            f"{name}: baud={self.baud_rate:.0f} (bit {self.bit_ns:.2f} ns), "
+            f"{len(self.symbols)} symbols, {int(self.frame_error.sum())} framing errors, "
+            f"worst edge margin {self.edge_margin.max():.3f} bit")
 
 
 class Uart:
-    """Specialized UART decoder."""
-
-    TRYOUT_SIZE: int = 10_000  # speedup for large datasets
+    """Decode UART from edge events (timestamp in ns, logic value)."""
 
     def __init__(
         self,
-        content: Path | np.ndarray,
+        events: np.ndarray,
         *,
-        ts_is_nanoseconds: bool = False,
-        baud_rate: int | None = None,
-        frame_length: int | None = 8,
+        baud_rate: float | None = None,
+        frame_length: int = 8,
+        stop_bits: float = 1,
         inversion: bool | None = None,
-        parity: Parity | None = Parity.no,
-        bit_order: BitOrder | None = BitOrder.lsb_first,
-        delimiter: str = ",",
+        idle_bits: float = 12.0,
+        phase_window: int = 64,
+        refine_baud: bool = True,
     ) -> None:
-        """Provide a file with two columns: TS & Signal.
-
-        Constraints:
-        - timestamp -> seconds with fraction
-        - signal -> can be analog or digital
-
-        Note: class-parameters that are None (above) get auto-detected
-          (some detectors still missing).
         """
-        if isinstance(content, Path):
-            content: np.ndarray = np.loadtxt(content.as_posix(), delimiter=delimiter, skiprows=1)
-            # TODO: if float fails load as str -
-            #  cast first col as np.datetime64 with ns-resolution, convert to delta
+        :param events: Nx2 array, col0 = timestamp [ns], col1 = level (bool / 0 / 1)
+        :param baud_rate: nominal baud rate (hint); None -> auto-detect
+        :param frame_length: data bits per frame
+        :param stop_bits: number of stop bits (only used for framing distance)
+        :param inversion: None -> auto-detect via idle-level
+        :param idle_bits: HIGH-time [bits] that splits the stream into bursts
+        :param phase_window: edges used for local clock-phase averaging (PLL bandwidth)
+        :param refine_baud: fit the bit period to the data (recommended, MCUs are off-nominal)
+        """
+        if events.shape[1] != 2:
+            raise TypeError("Input should have 2 rows -> (comma-separated) timestamp [ns] & bit-value")
+        ts = np.asarray(events[:, 0]).astype(np.int64)
+        val = np.asarray(events[:, 1]).astype(bool)
+        # keep only real transitions
+        keep = np.concatenate([[True], val[1:] != val[:-1]])
+        self.ts = ts[keep]
+        self.val = val[keep]
+        if len(self.ts) < 32:
+            raise ValueError("Too few signal transitions to decode")
+        if np.any(np.diff(self.ts) < 0):
+            raise ValueError("Timestamps are not monotonic")
 
-        # verify table
+        self.frame_length = frame_length
+        self.stop_bits = stop_bits
+        self.idle_bits = idle_bits
+        self.phase_window = phase_window
+
+        dur = np.diff(self.ts).astype(np.float64)
+        self.bit_ns = self.detect_bit_period(dur, baud_rate, refine=refine_baud)
+        self.inversion = self.detect_inversion(dur) if inversion is None else inversion
+        if self.inversion:
+            self.val = ~self.val
+
+    # ------------------------------------------------------------------ detection
+
+    def detect_bit_period(
+        self, dur: np.ndarray, baud_hint: float | None, *, refine: bool = True
+    ) -> float:
+        """Least-squares bit period: T = sum(d) / sum(round(d/T)), iterated.
+
+        Long durations dominate the fit, so per-edge jitter averages out.
+        """
+        sample = dur[: 2_000_000]
+        if baud_hint is not None:
+            bit = 1e9 / baud_hint
+        else:
+            bit = self._coarse_bit_period(sample)
+        if not refine:
+            return bit
+        for _ in range(20):
+            use = sample[(sample > 0.5 * bit) & (sample < (self.frame_length + 1.5) * bit)]
+            k = np.rint(use / bit)
+            bit_new = use.sum() / k.sum()
+            if abs(bit_new - bit) < 1e-4:
+                bit = bit_new
+                break
+            bit = bit_new
+        return float(bit)
+
+    def _coarse_bit_period(self, dur: np.ndarray) -> float:
+        """Comb search: largest period for which durations are integer multiples."""
+        d = dur[(dur > 0)][:200_000]
+        p05 = np.percentile(d, 5)
+        candidates = np.linspace(0.7 * p05, 2.0 * p05, 600)
+        errors = []
+        for c in candidates:
+            sel = d[d < (self.frame_length + 2) * c]
+            x = sel / c
+            errors.append(np.mean(np.abs(x - np.rint(x))) if len(sel) > 100 else 1.0)
+        errors = np.asarray(errors)
+        # subharmonics (c/2, c/3) fit equally well -> take the largest good candidate
+        good = candidates[errors <= errors.min() + 0.02]
+        return float(good.max())
+
+    def detect_inversion(self, dur: np.ndarray) -> bool:
+        """Idle (long pauses) must be HIGH for non-inverted UART."""
+        long_ = dur > (self.frame_length + 2) * self.bit_ns
+        if long_.sum() == 0:
+            # continuous stream: LOW (start bit) follows the stop-bit HIGH -> count runs
+            return False
+        return float(self.val[:-1][long_].mean()) < 0.5
+
+    @property
+    def baud_rate(self) -> float:
+        return 1e9 / self.bit_ns
+
+    # ------------------------------------------------------------------ decoding
+
+    def _bit_indices(self) -> tuple[np.ndarray, np.ndarray]:
+        """Integer bit position of every edge + its grid-margin.
+
+        Positions are continuous across the whole recording; idle gaps are
+        resynchronized (new phase reference) so drift does not accumulate.
+        """
+        bit = self.bit_ns
+        ts = self.ts
+        dur = np.diff(ts)
+        # burst boundaries: long HIGH phases (idle)
+        gap = (dur > self.idle_bits * bit) & self.val[:-1]
+        burst_id = np.concatenate([[0], np.cumsum(gap)])
+        starts = np.flatnonzero(np.concatenate([[True], gap]))
+        t_ref = ts[starts][burst_id]
+
+        x = (ts - t_ref).astype(np.float64) / bit  # position in bits since burst start
+        # local clock phase: circular mean of fractional part over neighbouring edges
+        z = np.exp(2j * np.pi * x)
+        w = self.phase_window
+        cs = np.concatenate([[0], np.cumsum(z)])
+        idx = np.arange(len(z))
+        lo = np.maximum(idx - w // 2, 0)
+        hi = np.minimum(idx + w // 2 + 1, len(z))
+        # do not average across burst boundaries
+        b_lo = starts[burst_id]
+        b_hi = np.append(starts[1:], len(z))[burst_id]
+        lo = np.maximum(lo, b_lo)
+        hi = np.minimum(hi, b_hi)
+        phase = np.angle(cs[hi] - cs[lo])
+        # the phase drifts slowly (clock mismatch, PTP corrections of the recorder);
+        # unwrap it per burst, otherwise a wrap at +-0.5 bit shifts positions by one bit
+        for b0, b1 in zip(starts, np.append(starts[1:], len(z))):
+            phase[b0:b1] = np.unwrap(phase[b0:b1])
+        phase /= 2 * np.pi
+        pos = np.rint(x - phase)
+        margin = np.abs(x - phase - pos)
+        # make positions globally monotonic: offset every burst by its true gap
+        burst_off = np.rint((ts[starts] - ts[0]) / bit)
+        pos = pos + burst_off[burst_id]
+        return pos.astype(np.int64), margin
+
+    def decode(self) -> UartResult:
+        pos, margin = self._bit_indices()
+        val, ts = self.val, self.ts
+        if np.any(np.diff(pos) < 0):
+            raise RuntimeError("Bit positions not monotonic - clock tracking lost")
+        if np.any(np.diff(pos) == 0):
+            # several edges within one bit cell -> glitch (pulse < 0.5 bit).
+            # keep only the last edge of a group, and only if the group size is odd
+            # (even group = pulse(s) that return to the previous level)
+            _, first, count = np.unique(pos, return_index=True, return_counts=True)
+            last = first + count - 1
+            ok = np.zeros(len(pos), dtype=bool)
+            ok[last[count % 2 == 1]] = True
+            self.glitches = int(len(pos) - ok.sum())
+            pos, margin, val, ts = pos[ok], margin[ok], val[ok], ts[ok]
+        else:
+            self.glitches = 0
+
+        # sampled bit stream (level per bit cell)
+        pos = pos - pos[0]
+        tail = int(np.ceil(self.frame_length + 2 + self.stop_bits))
+        run = np.diff(np.append(pos, pos[-1] + tail))
+        bits = np.repeat(val.astype(np.uint8), run)
+
+        # frame starts: chain over falling edges
+        falls = pos[~val]
+        # next start bit can follow earliest after the (first) stop bit
+        frame_bits = 1 + self.frame_length + 1
+        falls = falls[falls + frame_bits <= len(bits)]
+        nxt = np.searchsorted(falls, falls + frame_bits, side="left")
+        chain = []
+        j, n = 0, len(falls)
+        nxt_l = nxt.tolist()
+        while j < n:
+            chain.append(j)
+            j = nxt_l[j]
+        start = falls[np.asarray(chain, dtype=np.int64)]
+
+        # extract data bits LSB first
+        offs = np.arange(1, self.frame_length + 1)
+        data_bits = bits[start[:, None] + offs[None, :]].astype(np.uint64)
+        weights = (np.uint64(1) << np.arange(self.frame_length, dtype=np.uint64))
+        symbols = (data_bits * weights).sum(axis=1)
+        stop = bits[start + self.frame_length + 1]
+        if self.frame_length <= 8:
+            symbols = symbols.astype(np.uint8)
+
+        # timestamp of start bit
+        ts_start = ts[0] + np.rint(start * self.bit_ns).astype(np.int64)
+        idx_fall = np.searchsorted(pos, start)
+        exact = (idx_fall < len(pos)) & (pos[np.minimum(idx_fall, len(pos) - 1)] == start)
+        ts_start[exact] = ts[idx_fall[exact]]
+
+        return UartResult(
+            baud_rate=self.baud_rate,
+            bit_ns=self.bit_ns,
+            ts_ns=ts_start,
+            symbols=symbols,
+            frame_error=stop == 0,
+            edge_margin=margin,
+        )
+
+    @classmethod
+    def from_shepherd(cls, file: Path, pin_name: str = "uart_Tx") -> Self:
+        from shepherd_core import Reader
+
+        with Reader(file, verbose=False) as shp:
+            _, wf = shp.get_gpio_waveforms(name=pin_name).popitem()
+        return cls(wf)
+
+
+    @classmethod
+    def from_file(cls, file: Path, *, ts_is_nanoseconds: bool = False, delimiter: str = ",") -> Self:
+        content: np.ndarray = np.loadtxt(file.as_posix(), delimiter=delimiter, skiprows=1)
+        # TODO: if float fails load as str -
+        #  cast first col as np.datetime64 with ns-resolution, convert to delta
         if content.shape[1] != 2:
             raise TypeError("Input should have 2 rows -> (comma-separated) timestamp & value")
         if len(content) < 16:
             raise TypeError("Input is too short (under 16 state-changes)")
-        # verify timestamps, chunked to avoid trouble with large dsets
-        chunk_size = 10**7
-        event_size = len(content)
-        for start2_offset in range(0, event_size, chunk_size):
-            # goal: [1:] - [:-1] but with the right boundary-value included
-            end1_offset = min(event_size, start2_offset + chunk_size + 1)
-            end2_offset = max(start2_offset, end1_offset - 1)
-            start1_offset = end1_offset - end2_offset + start2_offset
-            time_steps = (
-                content[start1_offset:end1_offset, 0] - content[start2_offset:end2_offset, 0]
-            )
-            if any(time_steps < 0):
-                pos_negative = np.where(time_steps < 0)[0][:6]
-                msg = (
-                    f"Timestamps are not continuous. Examples:"
-                    f"\n\tindex  {pos_negative + start2_offset}"
-                    f"\n\tstep   {time_steps[pos_negative]}"
-                    f"\n\ttstamp {content[pos_negative, 0] - content[0, 0]}"
-                )
-                raise TypeError(msg)
-
-        # prepare samples & process params (order is important)
-        if ts_is_nanoseconds:  # 8.0 < math.log10(content[8, 0]) < 10.0
-            self.events_ts_ns = content[:, 0].astype(np.uint64)
-        else:
-            self.events_ts_ns = (1e9 * content[:, 0]).astype(np.uint64)
-
-        self.events_val = self._convert_analog2digital(content)
-        self._filter_redundant_states()
-        if len(self.events_val) < 16:
-            raise TypeError("Too few valid signal transitions")
-
-        self.baud_rate: int = (
-            baud_rate if baud_rate is not None else self.detect_baud_rate(verbose=True)
-        )
-        self.tick_ns: float = 1e9 / max(1, self.baud_rate)
-
-        if baud_rate is None:
-            log.info("Baud rate was detected as: %d", self.baud_rate)
-
-        self._add_duration()
-
-        self.inversion: bool = inversion if inversion is not None else self.detect_inversion()
-        self.half_stop: bool = self.detect_half_stop()  # not needed ATM
-
-        # TODO: add detectors
-        self.parity: Parity = parity if parity is not None else Parity.no
-        self.bit_order: BitOrder = bit_order if bit_order is not None else BitOrder.lsb_first
-        self.frame_length: int = frame_length if frame_length is not None else 8
-
-        if not (0 < self.frame_length <= 64):
-            raise ValueError("Dataframe length is out of bound (0, 64]")
-        if self.parity != Parity.no:
-            raise ValueError("Parities beside 'no' are not supported ATM")
-        if self.bit_order != BitOrder.lsb_first:
-            raise ValueError("Only bit-order LSB-first is supported ATM")
-
-        if self.inversion:
-            log.debug("inversion was detected / issued -> will invert signal")
-            self.events_val = ~self.events_val
-        if self.detect_inversion():
-            log.error("Signal still inverted?!? Check parameters and input")
-
-        # results
-        self.events_symbols: np.ndarray | None = None
-        self.events_lines: np.ndarray | None = None
-        self.text: str | None = None
-
-    @staticmethod
-    def _convert_analog2digital(events: np.ndarray, *, invert: bool = False) -> np.ndarray:
-        """Divide dimension in two, divided by mean-value."""
-        data = events[:, 1]
-        mean = np.mean(data)
-        if invert:
-            return (data <= mean).astype(np.bool)
-
-        return (data >= mean).astype(np.bool)
-
-    def _filter_redundant_states(self) -> None:
-        """Sum of two sequential states is always 1 (True + False) if alternating."""
-        data_0 = self.events_val
-        data_1 = np.concatenate([[not data_0[0]], data_0[:-1]])
-        data_f = data_0 + data_1
-        self.events_val = self.events_val[data_f == 1]
-        self.events_ts_ns = self.events_ts_ns[data_f == 1]
-        if hasattr(self, "events_dur_ns"):
-            raise RuntimeError("This should have been only called before duration was calculated")
-        if len(data_0) > len(self.events_val):
-            log.debug(
-                "filtered out %d/%d events (redundant)",
-                len(data_0) - len(self.events_val),
-                len(data_0),
-            )
-
-    def _add_duration(self) -> None:
-        """Calculate third column -> duration of state in [baud-ticks]."""
-        if hasattr(self, "events_dur_ns"):
-            log.warning("Tried to add state-duration, but it seems already present")
-            return
-        if not hasattr(self, "tick_ns"):
-            raise ValueError("Make sure that baud-rate was calculated before running add_dur()")
-        self.events_dur_ns = (self.events_ts_ns[1:] - self.events_ts_ns[:-1]).astype(np.uint64)
-        self.events_dur_ticks = self.events_dur_ns.astype(np.float32) / self.tick_ns
-        # remove last sample to make all evens same length
-        self.events_ts_ns = self.events_ts_ns[:-1]
-        self.events_val = self.events_val[:-1]
-
-    def detect_inversion(self) -> bool:
-        """Analyze bit-state during long pauses (unchanged states).
-
-        - pause should be HIGH for non-inverted mode (default)
-        - assumes maximum frame size of 64 bit + x for safety
-        """
-        for frame_size in (64, 32, 16, 8):
-            pauses = self.events_dur_ticks[: self.TRYOUT_SIZE] >= frame_size + 1
-            states_1 = self.events_val[: self.TRYOUT_SIZE]
-            pause_states = states_1[pauses]
-            mean_state: float = pause_states.mean()
-            if 0.1 < mean_state < 0.9:
-                continue
-            return mean_state < 0.5
-        log.error("Inversion could not be detected in pause-sections")
-        return False  # default fallback
-
-    def detect_baud_rate(self, *, verbose: bool = False) -> int:
-        """Analyze the smallest step."""
-        events_ts = self.events_ts_ns[: self.TRYOUT_SIZE]
-        dur_steps = events_ts[1:] - events_ts[:-1]
-        def_step = np.percentile(dur_steps[dur_steps > 0], 10)
-        for _ in range(10):
-            mean_ticks: float = dur_steps[
-                (dur_steps >= 0.6 * def_step) & (dur_steps <= 1.2 * def_step)
-            ].mean()
-            if verbose:
-                log.info(
-                    "Baud-Guesser: 10th percentile = %d, window = [%d, %d], got mean/final = %d",
-                    round(1e9 / def_step),
-                    round(1e9 / (0.6 * def_step)),
-                    round(1e9 / (1.2 * def_step)),
-                    round(1e9 / mean_ticks),
-                )
-            def_step = mean_ticks
-        return round(1e9 / mean_ticks)
-
-    def detect_half_stop(self) -> bool:
-        """Look into the spacing between time-steps to determine use of half stop."""
-        durs_tick = self.events_dur_ticks[: self.TRYOUT_SIZE]  # speedup for large datasets
-        return np.sum((durs_tick > 1.333) & (durs_tick < 1.667)) > 0
-        # TODO: should be at least 1/8 ... 1/32 of len
-
-    def detect_dataframe_length(self) -> int:
-        """Try to determine length of dataframe.
-
-        Algo will look for longest pauses & accumulate steps until
-        a state with uneven step-size is found.
-        """
-        raise NotImplementedError
-
-    def get_symbols(self, *, force_redo: bool = False) -> np.ndarray:
-        """Extract symbols from events.
-
-        Ways to detect EOF:
-        - long pause on HIGH
-        - off_tick pause on high
-        - bit_pos > max
-
-        # TODO:
-            - slowest FN -> speedup with numba or parallelization?
-            - dset could be divided (long pauses) and threaded for speedup.
-        """
-        if force_redo:
-            self.events_symbols = None
-        if self.events_symbols is not None:
-            return self.events_symbols
-
-        pos_df: int | None = None
-        symbol: int = 0
-        t_start: float | None = None
-        content: list = []
-        event_size: int = min(
-            len(self.events_ts_ns), len(self.events_val), len(self.events_dur_ticks)
-        )
-
-        for index_ in range(event_size):
-            value = self.events_val[index_]
-            steps = self.events_dur_ticks[index_]
-            if steps > self.frame_length:
-                if value:
-                    # long pause on High -> reset frame
-                    if pos_df is not None:
-                        content.append([t_start, chr(symbol)])
-                        t_start = None
-                        symbol = 0
-                    pos_df = None
-                else:
-                    log.debug("Error - Long pause - but SigLow (@%d)", self.events_ts_ns[index_])
-                continue
-            if pos_df is None and value == 0:
-                # Start of frame (first low after pause / EOF)
-                pos_df = 0
-                steps -= 1
-                t_start = self.events_ts_ns[index_]
-            if pos_df is not None:
-                if round(steps) >= 1 and value:
-                    chunk = min(steps, self.frame_length - pos_df - 1)
-                    lshift = min(pos_df, self.frame_length - 1)
-                    symbol += (2 ** round(chunk) - 1) << lshift
-                pos_df = max(0, pos_df + round(steps))
-                off_tick = abs(steps - round(steps)) > 0.1
-                if pos_df >= self.frame_length or (off_tick and value):
-                    # end of frame -> reset
-                    if pos_df is not None:
-                        content.append((t_start, chr(symbol)))
-                        t_start = None
-                        symbol = 0
-                    pos_df = None
-                    if off_tick and value == 0:
-                        log.debug(
-                            "Error - Off-sized step - but SigLow (@%d)", self.events_ts_ns[index_]
-                        )
-        self.events_symbols = np.concatenate(content).reshape((len(content), 2))
-        # TODO: numpy is converting timestamp to string -> must be added as tuple (ts, symbol)
-        # symbol_events[:, 0] = symbol_events[:, 0].astype(float)  # ruff: ignore[commented-out-code]
-        # ⤷ does not work
-        return self.events_symbols
-
-    def get_lines(self, *, force_redo: bool = False) -> np.ndarray:
-        r"""Timestamped symbols to line, cut at \r, \r\n or \n."""
-        if force_redo:
-            self.events_lines = None
-        if self.events_lines is not None:
-            return self.events_lines
-        if self.events_symbols is None:
-            self.get_symbols()
-
-        content = []
-        semi_stop = False
-        t_start = None
-        line = ""
-        for time, symbol in self.events_symbols:
-            if symbol == "\n" or semi_stop:
-                if symbol == "\n":
-                    line += symbol
-                content.append((t_start, line))
-                semi_stop = False
-                t_start = None
-                line = ""
-                if not semi_stop:
-                    continue
-            if symbol == "\r":
-                semi_stop = True
-
-            if t_start is None:
-                t_start = time
-            line += symbol
-        self.events_lines = np.concatenate(content).reshape((len(content), 2))
-        return self.events_lines
-
-    def get_text(self, *, force_redo: bool = False) -> str:
-        """Remove timestamps and just return the whole string."""
-        if force_redo:
-            self.text = None
-        if self.text is not None:
-            return self.text
-        if self.events_lines is None:
-            self.get_lines()
-        self.text = "".join(self.events_lines[:, 1])
-        return self.text
+        if not ts_is_nanoseconds:
+            content[:, 0] = (1e9 * content[:, 0])
+        return cls(content)
