@@ -85,7 +85,7 @@ class UartResult:
         if edge_margin > 0.495:
             log.warning(
                 f"Uart-Decoder noticed a max distance to grid of {edge_margin:.3f} bit "
-                "(~0.5 bit causes faulty decoding)"
+                "(~0.5 bit causes faulty decoding) -> try to reduce baud-rate"
             )
 
     def print_statistic(self, name: str) -> None:
