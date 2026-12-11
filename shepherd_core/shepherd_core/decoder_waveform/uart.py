@@ -16,7 +16,7 @@ This decoder instead
 1. estimates the bit period with a least-squares fit over *all* durations
    (multi-bit durations average the jitter out, the fit is ~0.01 % exact),
 2. places every edge on a bit grid relative to a locally averaged clock phase
-   (circular mean over neighbouring edges = non-causal PLL), so a single edge may
+   (circular mean over neighboring edges = non-causal PLL), so a single edge may
    deviate up to ~0.5 bit without causing an error,
 3. reconstructs the sampled bit stream and frames it like a real UART
    (start bit -> N data bits -> stop bit, resync on next falling edge),
@@ -27,12 +27,13 @@ idle = HIGH (non-inverted; inversion is detected automatically).
 Everything is vectorized with numpy, only the frame chain needs a light loop.
 """
 
-from typing import Self
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Self
+
+import numpy as np
 
 from shepherd_core.logger import log
-import numpy as np
 
 
 @dataclass
@@ -78,7 +79,8 @@ class UartResult:
         log.info(
             f"{name}: baud={self.baud_rate:.0f} (bit {self.bit_ns:.2f} ns), "
             f"{len(self.symbols)} symbols, {int(self.frame_error.sum())} framing errors, "
-            f"worst edge margin {self.edge_margin.max():.3f} bit")
+            f"worst edge margin {self.edge_margin.max():.3f} bit"
+        )
 
 
 class Uart:
@@ -96,7 +98,8 @@ class Uart:
         phase_window: int = 64,
         refine_baud: bool = True,
     ) -> None:
-        """
+        """Prepare data to be processed as UART.
+
         :param events: Nx2 array, col0 = timestamp [ns], col1 = level (bool / 0 / 1)
         :param baud_rate: nominal baud rate (hint); None -> auto-detect
         :param frame_length: data bits per frame
@@ -107,7 +110,9 @@ class Uart:
         :param refine_baud: fit the bit period to the data (recommended, MCUs are off-nominal)
         """
         if events.shape[1] != 2:
-            raise TypeError("Input should have 2 rows -> (comma-separated) timestamp [ns] & bit-value")
+            raise TypeError(
+                "Input should have 2 rows -> (comma-separated) timestamp [ns] & bit-value"
+            )
         ts = np.asarray(events[:, 0]).astype(np.int64)
         val = np.asarray(events[:, 1]).astype(bool)
         # keep only real transitions
@@ -124,26 +129,24 @@ class Uart:
         self.idle_bits = idle_bits
         self.phase_window = phase_window
 
-        dur = np.diff(self.ts).astype(np.float64)
-        self.bit_ns = self.detect_bit_period(dur, baud_rate, refine=refine_baud)
-        self.inversion = self.detect_inversion(dur) if inversion is None else inversion
+        dur_ns = np.diff(self.ts).astype(np.float64)
+        self.bit_ns = self.detect_bit_period(dur_ns, baud_rate, refine=refine_baud)
+        self.inversion = self.detect_inversion(dur_ns) if inversion is None else inversion
         if self.inversion:
             self.val = ~self.val
 
     # ------------------------------------------------------------------ detection
 
     def detect_bit_period(
-        self, dur: np.ndarray, baud_hint: float | None, *, refine: bool = True
+        self, dur_ns: np.ndarray, baud_hint: float | None, *, refine: bool = True
     ) -> float:
         """Least-squares bit period: T = sum(d) / sum(round(d/T)), iterated.
 
         Long durations dominate the fit, so per-edge jitter averages out.
         """
-        sample = dur[: 2_000_000]
-        if baud_hint is not None:
-            bit = 1e9 / baud_hint
-        else:
-            bit = self._coarse_bit_period(sample)
+        sample = dur_ns[:2_000_000]
+
+        bit = 1e9 / baud_hint if baud_hint is not None else self._coarse_bit_period(sample)
         if not refine:
             return bit
         for _ in range(20):
@@ -156,9 +159,9 @@ class Uart:
             bit = bit_new
         return float(bit)
 
-    def _coarse_bit_period(self, dur: np.ndarray) -> float:
+    def _coarse_bit_period(self, dur_ns: np.ndarray) -> float:
         """Comb search: largest period for which durations are integer multiples."""
-        d = dur[(dur > 0)][:200_000]
+        d = dur_ns[(dur_ns > 0)][:200_000]
         p05 = np.percentile(d, 5)
         candidates = np.linspace(0.7 * p05, 2.0 * p05, 600)
         errors = []
@@ -171,9 +174,9 @@ class Uart:
         good = candidates[errors <= errors.min() + 0.02]
         return float(good.max())
 
-    def detect_inversion(self, dur: np.ndarray) -> bool:
+    def detect_inversion(self, dur_ns: np.ndarray) -> bool:
         """Idle (long pauses) must be HIGH for non-inverted UART."""
-        long_ = dur > (self.frame_length + 2) * self.bit_ns
+        long_ = dur_ns > (self.frame_length + 2) * self.bit_ns
         if long_.sum() == 0:
             # continuous stream: LOW (start bit) follows the stop-bit HIGH -> count runs
             return False
@@ -185,23 +188,21 @@ class Uart:
 
     # ------------------------------------------------------------------ decoding
 
-    def _bit_indices(self) -> tuple[np.ndarray, np.ndarray]:
+    def _bit_indices(self) -> tuple[np.ndarray, np.ndarray]:  # ruff: ignore[too-many-locals]
         """Integer bit position of every edge + its grid-margin.
 
         Positions are continuous across the whole recording; idle gaps are
         resynchronized (new phase reference) so drift does not accumulate.
         """
-        bit = self.bit_ns
-        ts = self.ts
-        dur = np.diff(ts)
+        dur_ns = np.diff(self.ts)
         # burst boundaries: long HIGH phases (idle)
-        gap = (dur > self.idle_bits * bit) & self.val[:-1]
+        gap = (dur_ns > self.idle_bits * self.bit_ns) & self.val[:-1]
         burst_id = np.concatenate([[0], np.cumsum(gap)])
         starts = np.flatnonzero(np.concatenate([[True], gap]))
-        t_ref = ts[starts][burst_id]
+        t_ref = self.ts[starts][burst_id]
 
-        x = (ts - t_ref).astype(np.float64) / bit  # position in bits since burst start
-        # local clock phase: circular mean of fractional part over neighbouring edges
+        x = (self.ts - t_ref).astype(np.float64) / self.bit_ns  # position in bits since burst start
+        # local clock phase: circular mean of fractional part over neighboring edges
         z = np.exp(2j * np.pi * x)
         w = self.phase_window
         cs = np.concatenate([[0], np.cumsum(z)])
@@ -216,17 +217,17 @@ class Uart:
         phase = np.angle(cs[hi] - cs[lo])
         # the phase drifts slowly (clock mismatch, PTP corrections of the recorder);
         # unwrap it per burst, otherwise a wrap at +-0.5 bit shifts positions by one bit
-        for b0, b1 in zip(starts, np.append(starts[1:], len(z))):
+        for b0, b1 in zip(starts, np.append(starts[1:], len(z)), strict=True):
             phase[b0:b1] = np.unwrap(phase[b0:b1])
         phase /= 2 * np.pi
         pos = np.rint(x - phase)
         margin = np.abs(x - phase - pos)
         # make positions globally monotonic: offset every burst by its true gap
-        burst_off = np.rint((ts[starts] - ts[0]) / bit)
-        pos = pos + burst_off[burst_id]
+        burst_off = np.rint((self.ts[starts] - self.ts[0]) / self.bit_ns)
+        pos += burst_off[burst_id]
         return pos.astype(np.int64), margin
 
-    def decode(self) -> UartResult:
+    def decode(self) -> UartResult:  # ruff: ignore[too-many-locals]
         pos, margin = self._bit_indices()
         val, ts = self.val, self.ts
         if np.any(np.diff(pos) < 0):
@@ -245,7 +246,7 @@ class Uart:
             self.glitches = 0
 
         # sampled bit stream (level per bit cell)
-        pos = pos - pos[0]
+        pos -= pos[0]
         tail = int(np.ceil(self.frame_length + 2 + self.stop_bits))
         run = np.diff(np.append(pos, pos[-1] + tail))
         bits = np.repeat(val.astype(np.uint8), run)
@@ -267,7 +268,7 @@ class Uart:
         # extract data bits LSB first
         offs = np.arange(1, self.frame_length + 1)
         data_bits = bits[start[:, None] + offs[None, :]].astype(np.uint64)
-        weights = (np.uint64(1) << np.arange(self.frame_length, dtype=np.uint64))
+        weights = np.uint64(1) << np.arange(self.frame_length, dtype=np.uint64)
         symbols = (data_bits * weights).sum(axis=1)
         stop = bits[start + self.frame_length + 1]
         if self.frame_length <= 8:
@@ -290,15 +291,16 @@ class Uart:
 
     @classmethod
     def from_shepherd(cls, file: Path, pin_name: str = "uart_Tx") -> Self:
-        from shepherd_core import Reader
+        from shepherd_core import Reader  # ruff: ignore[import-outside-top-level]
 
         with Reader(file, verbose=False) as shp:
             _, wf = shp.get_gpio_waveforms(name=pin_name).popitem()
         return cls(wf)
 
-
     @classmethod
-    def from_file(cls, file: Path, *, ts_is_nanoseconds: bool = False, delimiter: str = ",") -> Self:
+    def from_file(
+        cls, file: Path, *, ts_is_nanoseconds: bool = False, delimiter: str = ","
+    ) -> Self:
         content: np.ndarray = np.loadtxt(file.as_posix(), delimiter=delimiter, skiprows=1)
         # TODO: if float fails load as str -
         #  cast first col as np.datetime64 with ns-resolution, convert to delta
@@ -307,5 +309,5 @@ class Uart:
         if len(content) < 16:
             raise TypeError("Input is too short (under 16 state-changes)")
         if not ts_is_nanoseconds:
-            content[:, 0] = (1e9 * content[:, 0])
+            content[:, 0] *= 1e9
         return cls(content)
