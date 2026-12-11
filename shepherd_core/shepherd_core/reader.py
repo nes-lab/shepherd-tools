@@ -496,6 +496,7 @@ class Reader:
         # -> failed with multiprocessing.pool and pathos.multiprocessing.ProcessPool.
 
         TODO: add optional duration argument to allow calculating mean energy of a spatial EEnv
+        TODO: store calculated energy (expensive Op) and invalidate if writer adds data
 
         :return: sampled energy in Ws (watt-seconds)
         """
@@ -809,11 +810,9 @@ class Reader:
     ) -> None:
         from .decoder_waveform import Uart  # ruff: ignore[import-outside-top-level]
 
-        gpio_wf = gpio_wf.astype(float)
-        gpio_wf[:, 0] = gpio_wf[:, 0] / 1e9  # ruff: ignore[non-augmented-assignment]
         content = None
         try:
-            content = Uart(gpio_wf).get_lines()
+            content = Uart(gpio_wf, ts_is_nanoseconds=True).get_lines()
         except (TypeError, ValueError) as xpt:
             self._logger.warning("\t-> %s", xpt)
         # with suppress(TypeError), suppress(ValueError):
@@ -855,11 +854,8 @@ class Reader:
         if write_to_file:
             self.waveform_to_csv(pin_name, pin_wf)
 
-        gpio_wf = pin_wf.astype(float)
-        gpio_wf[:, 0] = gpio_wf[:, 0] / 1e9  # ruff: ignore[non-augmented-assignment]
-
         try:
-            return Uart(gpio_wf).get_lines()
+            return Uart(pin_wf, ts_is_nanoseconds=True).get_lines()
         except TypeError:
             self._logger.error("TypeError: Extracting UART from GPIO failed - will skip file.")
             return None
