@@ -194,14 +194,15 @@ class Uart:
         - assumes maximum frame size of 64 bit + x for safety
         """
         for frame_size in (64, 32, 16, 8):
-            pauses = self.events_dur_ticks[: self.TRYOUT_SIZE] > frame_size * 1.25
+            pauses = self.events_dur_ticks[: self.TRYOUT_SIZE] >= frame_size + 1
             states_1 = self.events_val[: self.TRYOUT_SIZE]
             pause_states = states_1[pauses]
             mean_state: float = pause_states.mean()
             if 0.1 < mean_state < 0.9:
                 continue
             return mean_state < 0.5
-        raise ValueError("Inversion in pauses could not be detected")
+        log.error("Inversion could not be detected in pause-sections")
+        return False  # default fallback
 
     def detect_baud_rate(self, *, verbose: bool = False) -> int:
         """Analyze the smallest step."""
