@@ -300,6 +300,8 @@ class Writer(Reader):
             current: ndarray as raw unsigned integers
 
         """
+        self.ds_energy = None  # invalidate fast-path
+
         len_new = min(voltage.size, current.size)
 
         if isinstance(timestamp, float):
@@ -366,6 +368,7 @@ class Writer(Reader):
             self.ds_time.resize((size_new,))
             self.ds_voltage.resize((size_new,))
             self.ds_current.resize((size_new,))
+            self.ds_energy = None  # invalidate fast-path
 
     def __setitem__(self, key: str, item: Any) -> None:
         """Conveniently store relevant key-value data (attribute) in H5-structure."""

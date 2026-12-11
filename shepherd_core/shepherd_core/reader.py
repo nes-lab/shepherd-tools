@@ -121,6 +121,7 @@ class Reader:
         self.ds_time: h5py.Dataset = self.h5file["data"]["time"]
         self.ds_voltage: h5py.Dataset = self.h5file["data"]["voltage"]
         self.ds_current: h5py.Dataset = self.h5file["data"]["current"]
+        self.ds_energy: float | None = None
 
         # retrieve cal-data
         if not hasattr(self, "_cal"):
@@ -496,10 +497,12 @@ class Reader:
         # -> failed with multiprocessing.pool and pathos.multiprocessing.ProcessPool.
 
         TODO: add optional duration argument to allow calculating mean energy of a spatial EEnv
-        TODO: store calculated energy (expensive Op) and invalidate if writer adds data
 
         :return: sampled energy in Ws (watt-seconds)
         """
+        if self.ds_energy is not None:
+            return self.ds_energy  # mnemonic fast-lane
+
         iterations = math.ceil(self.samples_n / self.max_elements)
         job_iter = trange(
             0,
