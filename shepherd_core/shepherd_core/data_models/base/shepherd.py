@@ -105,7 +105,7 @@ class ShpModel(BaseModel):
         return item in self.model_dump().keys()  # ruff: ignore[in-dict-keys]
         # more correct, but probably slower than hasattr
 
-    def keys(self):  # ruff: ignore[missing-return-type-undocumented-public-function]
+    def keys(self):  # ruff: ignore[missing-return-type-public-function]
         """Fn of dict."""
         return self.model_dump().keys()  # TODO: there is an easier way
 
