@@ -30,7 +30,7 @@ class Params(BaseModel):
 
     root_path: Path = root_storage_default
     dir_name: str = "synthetic_multivariate_random_walk"
-    duration: int = 1 * 60 * 60
+    duration: int = 4 * 60 * 60
     chunk_size: int = 2_000_000
     # custom config below
     node_count: int = 40
@@ -163,7 +163,8 @@ class SDMNoRP:
         # Equation 4
         I_SC = gg_stc * self.dI_SCdgg_stc
         # Equation 5
-        V_OC = self.V_OC_stcg + math.log(gg_stc) / self.mn
+        # mod: prevent div0 in eq6
+        V_OC = max(0.001, self.V_OC_stcg + math.log(gg_stc) / self.mn)
         # Equation 3
         I_ph = I_SC
         # Equation 6
