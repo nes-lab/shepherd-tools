@@ -139,7 +139,7 @@ class Uart:
 
         if self.inversion:
             log.debug("inversion was detected / issued -> will invert signal")
-            self._convert_analog2digital(invert=True)
+            self.events_val = ~self.events_val
         if self.detect_inversion():
             log.error("Signal still inverted?!? Check parameters and input")
 
@@ -182,7 +182,7 @@ class Uart:
         if not hasattr(self, "tick_ns"):
             raise ValueError("Make sure that baud-rate was calculated before running add_dur()")
         self.events_dur_ns = (self.events_ts_ns[1:] - self.events_ts_ns[:-1]).astype(np.uint64)
-        self.events_dur_ticks = self.events_dur_ns.astype(np.float64) / self.tick_ns
+        self.events_dur_ticks = self.events_dur_ns.astype(np.float32) / self.tick_ns
         # remove last sample to make all evens same length
         self.events_ts_ns = self.events_ts_ns[:-1]
         self.events_val = self.events_val[:-1]
@@ -193,13 +193,15 @@ class Uart:
         - pause should be HIGH for non-inverted mode (default)
         - assumes maximum frame size of 64 bit + x for safety
         """
-        pauses = self.events_dur_ticks[: self.TRYOUT_SIZE] > 80
-        states_1 = self.events_val[: self.TRYOUT_SIZE]
-        pause_states = states_1[pauses]
-        mean_state: float = pause_states.mean()
-        if 0.1 < mean_state < 0.9:
-            raise ValueError("Inversion in pauses could not be detected")
-        return mean_state < 0.5
+        for frame_size in (64, 32, 16, 8):
+            pauses = self.events_dur_ticks[: self.TRYOUT_SIZE] > frame_size * 1.25
+            states_1 = self.events_val[: self.TRYOUT_SIZE]
+            pause_states = states_1[pauses]
+            mean_state: float = pause_states.mean()
+            if 0.1 < mean_state < 0.9:
+                continue
+            return mean_state < 0.5
+        raise ValueError("Inversion in pauses could not be detected")
 
     def detect_baud_rate(self, *, verbose: bool = False) -> int:
         """Analyze the smallest step."""
@@ -261,7 +263,6 @@ class Uart:
         )
 
         for index_ in range(event_size):
-            time = self.events_ts_ns[index_]
             value = self.events_val[index_]
             steps = self.events_dur_ticks[index_]
             if steps > self.frame_length:
@@ -273,13 +274,13 @@ class Uart:
                         symbol = 0
                     pos_df = None
                 else:
-                    log.debug("Error - Long pause - but SigLow (@%d)", time)
+                    log.debug("Error - Long pause - but SigLow (@%d)", self.events_ts_ns[index_])
                 continue
             if pos_df is None and value == 0:
                 # Start of frame (first low after pause / EOF)
                 pos_df = 0
                 steps -= 1
-                t_start = time
+                t_start = self.events_ts_ns[index_]
             if pos_df is not None:
                 if round(steps) >= 1 and value:
                     chunk = min(steps, self.frame_length - pos_df - 1)
@@ -295,7 +296,9 @@ class Uart:
                         symbol = 0
                     pos_df = None
                     if off_tick and value == 0:
-                        log.debug("Error - Off-sized step - but SigLow (@%d)", time)
+                        log.debug(
+                            "Error - Off-sized step - but SigLow (@%d)", self.events_ts_ns[index_]
+                        )
         self.events_symbols = np.concatenate(content).reshape((len(content), 2))
         # TODO: numpy is converting timestamp to string -> must be added as tuple (ts, symbol)
         # symbol_events[:, 0] = symbol_events[:, 0].astype(float)  # ruff: ignore[commented-out-code]
