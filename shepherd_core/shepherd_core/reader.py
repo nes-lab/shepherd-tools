@@ -817,6 +817,7 @@ class Reader:
         try:
             result = Uart(gpio_wf).decode()
             result.print_statistic(gpio_name)
+            result.validate()
         except (TypeError, ValueError) as xpt:
             self._logger.warning("\t-> %s", xpt)
         # with suppress(TypeError), suppress(ValueError):

@@ -6,8 +6,7 @@ At high baud rates (>= 230 kbaud) the recorded edge timestamps carry a jitter of
 roughly +-300 ns per edge (sampling loop of the PRU). At 921.6 kbaud this is
 ~30 % of a bit. The old decoder fails for three reasons:
 
-1. baud detection uses the 10th percentile of the shortest durations -> the jitter
-   skews this towards short pulses (865 ns detected vs. ~1040 ns real),
+1. baud detection is skewed due to wrong assumptions & math-model
 2. every state-duration is rounded on its own and errors accumulate,
 3. a frame is aborted whenever a duration is "off-tick" by > 0.1 bit.
 
@@ -74,6 +73,20 @@ class UartResult:
         for index_, symbol in enumerate(txt):
             out.append((int(self.ts_ns[index_]), symbol))
         return out
+
+    def validate(self) -> None:
+        frame_errors = self.frame_error.sum()
+        if frame_errors > 1:
+            log.warning(
+                f"Uart-Decoder noticed {frame_errors} framing errors "
+                "(to be expected at start & end)"
+            )
+        edge_margin = self.edge_margin.max()
+        if edge_margin > 0.495:
+            log.warning(
+                f"Uart-Decoder noticed a max distance to grid of {edge_margin:.3f} bit "
+                "(~0.5 bit causes faulty decoding)"
+            )
 
     def print_statistic(self, name: str) -> None:
         log.info(
