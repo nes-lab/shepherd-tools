@@ -47,10 +47,13 @@ class BitOrder(StrEnum):
 class Uart:
     """Specialized UART decoder."""
 
+    TRYOUT_SIZE: int = 10_000  # speedup for large datasets
+
     def __init__(
         self,
         content: Path | np.ndarray,
         *,
+        ts_is_nanoseconds: bool = False,
         baud_rate: int | None = None,
         frame_length: int | None = 8,
         inversion: bool | None = None,
@@ -68,30 +71,25 @@ class Uart:
           (some detectors still missing).
         """
         if isinstance(content, Path):
-            self.events_sig: np.ndarray = np.loadtxt(
-                content.as_posix(), delimiter=delimiter, skiprows=1
-            )
+            content: np.ndarray = np.loadtxt(content.as_posix(), delimiter=delimiter, skiprows=1)
             # TODO: if float fails load as str -
             #  cast first col as np.datetime64 with ns-resolution, convert to delta
-        else:
-            self.events_sig = content
 
         # verify table
-        if self.events_sig.shape[1] != 2:
+        if content.shape[1] != 2:
             raise TypeError("Input should have 2 rows -> (comma-separated) timestamp & value")
-        if len(self.events_sig) < 16:
+        if len(content) < 16:
             raise TypeError("Input is too short (under 16 state-changes)")
         # verify timestamps, chunked to avoid trouble with large dsets
         chunk_size = 10**7
-        event_size = len(self.events_sig)
+        event_size = len(content)
         for start2_offset in range(0, event_size, chunk_size):
             # goal: [1:] - [:-1] but with the right boundary-value included
             end1_offset = min(event_size, start2_offset + chunk_size + 1)
             end2_offset = max(start2_offset, end1_offset - 1)
             start1_offset = end1_offset - end2_offset + start2_offset
             time_steps = (
-                self.events_sig[start1_offset:end1_offset, 0]
-                - self.events_sig[start2_offset:end2_offset, 0]
+                content[start1_offset:end1_offset, 0] - content[start2_offset:end2_offset, 0]
             )
             if any(time_steps < 0):
                 pos_negative = np.where(time_steps < 0)[0][:6]
@@ -99,21 +97,28 @@ class Uart:
                     f"Timestamps are not continuous. Examples:"
                     f"\n\tindex  {pos_negative + start2_offset}"
                     f"\n\tstep   {time_steps[pos_negative]}"
-                    f"\n\ttstamp {self.events_sig[pos_negative, 0] - self.events_sig[0, 0]}"
+                    f"\n\ttstamp {content[pos_negative, 0] - content[0, 0]}"
                 )
                 raise TypeError(msg)
 
         # prepare samples & process params (order is important)
-        self._convert_analog2digital()
+        if ts_is_nanoseconds:  # 8.0 < math.log10(content[8, 0]) < 10.0
+            self.events_ts_ns = content[:, 0].astype(np.uint64)
+        else:
+            self.events_ts_ns = (1e9 * content[:, 0]).astype(np.uint64)
+
+        self.events_val = self._convert_analog2digital(content)
         self._filter_redundant_states()
-        if len(self.events_sig) < 16:
+        if len(self.events_val) < 16:
             raise TypeError("Too few valid signal transitions")
 
-        self.baud_rate: int = baud_rate if baud_rate is not None else self.detect_baud_rate()
-        self.dur_tick: float = 1.0 / self.baud_rate
+        self.baud_rate: int = (
+            baud_rate if baud_rate is not None else self.detect_baud_rate(verbose=True)
+        )
+        self.tick_ns: float = 1e9 / max(1, self.baud_rate)
 
         if baud_rate is None:
-            log.debug("Baud rate was detected as: %d", self.baud_rate)
+            log.info("Baud rate was detected as: %d", self.baud_rate)
 
         self._add_duration()
 
@@ -143,39 +148,44 @@ class Uart:
         self.events_lines: np.ndarray | None = None
         self.text: str | None = None
 
-    def _convert_analog2digital(self, *, invert: bool = False) -> None:
+    @staticmethod
+    def _convert_analog2digital(events: np.ndarray, *, invert: bool = False) -> np.ndarray:
         """Divide dimension in two, divided by mean-value."""
-        data = self.events_sig[:, 1]
+        data = events[:, 1]
         mean = np.mean(data)
         if invert:
-            self.events_sig[:, 1] = data <= mean
-        else:
-            self.events_sig[:, 1] = data >= mean
+            return (data <= mean).astype(np.bool)
+
+        return (data >= mean).astype(np.bool)
 
     def _filter_redundant_states(self) -> None:
         """Sum of two sequential states is always 1 (True + False) if alternating."""
-        data_0 = self.events_sig[:, 1]
+        data_0 = self.events_val
         data_1 = np.concatenate([[not data_0[0]], data_0[:-1]])
         data_f = data_0 + data_1
-        self.events_sig = self.events_sig[data_f == 1]
-
-        if len(data_0) > len(self.events_sig):
+        self.events_val = self.events_val[data_f == 1]
+        self.events_ts_ns = self.events_ts_ns[data_f == 1]
+        if hasattr(self, "events_dur_ns"):
+            raise RuntimeError("This should have been only called before duration was calculated")
+        if len(data_0) > len(self.events_val):
             log.debug(
                 "filtered out %d/%d events (redundant)",
-                len(data_0) - len(self.events_sig),
+                len(data_0) - len(self.events_val),
                 len(data_0),
             )
 
     def _add_duration(self) -> None:
         """Calculate third column -> duration of state in [baud-ticks]."""
-        if self.events_sig.shape[1] > 2:
+        if hasattr(self, "events_dur_ns"):
             log.warning("Tried to add state-duration, but it seems already present")
             return
-        if not hasattr(self, "dur_tick"):
+        if not hasattr(self, "tick_ns"):
             raise ValueError("Make sure that baud-rate was calculated before running add_dur()")
-        dur_steps = self.events_sig[1:, 0] - self.events_sig[:-1, 0]
-        dur_steps = np.reshape(dur_steps, (dur_steps.size, 1))
-        self.events_sig = np.append(self.events_sig[:-1, :], dur_steps / self.dur_tick, axis=1)
+        self.events_dur_ns = (self.events_ts_ns[1:] - self.events_ts_ns[:-1]).astype(np.uint64)
+        self.events_dur_ticks = self.events_dur_ns.astype(np.float64) / self.tick_ns
+        # remove last sample to make all evens same length
+        self.events_ts_ns = self.events_ts_ns[:-1]
+        self.events_val = self.events_val[:-1]
 
     def detect_inversion(self) -> bool:
         """Analyze bit-state during long pauses (unchanged states).
@@ -183,29 +193,39 @@ class Uart:
         - pause should be HIGH for non-inverted mode (default)
         - assumes maximum frame size of 64 bit + x for safety
         """
-        events = self.events_sig[:1000, :]  # speedup for large datasets
-        pauses = events[:, 2] > 80
-        states_1 = events[:, 1]
+        pauses = self.events_dur_ticks[: self.TRYOUT_SIZE] > 80
+        states_1 = self.events_val[: self.TRYOUT_SIZE]
         pause_states = states_1[pauses]
-        mean_state = pause_states.mean()
+        mean_state: float = pause_states.mean()
         if 0.1 < mean_state < 0.9:
             raise ValueError("Inversion in pauses could not be detected")
         return mean_state < 0.5
 
-    def detect_baud_rate(self) -> int:
+    def detect_baud_rate(self, *, verbose: bool = False) -> int:
         """Analyze the smallest step."""
-        events = self.events_sig[:1000, :]  # speedup for large datasets
-        dur_steps = events[1:, 0] - events[:-1, 0]
+        events_ts = self.events_ts_ns[: self.TRYOUT_SIZE]
+        dur_steps = events_ts[1:] - events_ts[:-1]
         def_step = np.percentile(dur_steps[dur_steps > 0], 10)
-        mean_tick = dur_steps[
-            (dur_steps >= 0.66 * def_step) & (dur_steps <= 1.33 * def_step)
-        ].mean()
-        return round(1 / mean_tick)
+        for _ in range(10):
+            mean_ticks: float = dur_steps[
+                (dur_steps >= 0.6 * def_step) & (dur_steps <= 1.2 * def_step)
+            ].mean()
+            if verbose:
+                log.info(
+                    "Baud-Guesser: 10th percentile = %d, window = [%d, %d], got mean/final = %d",
+                    round(1e9 / def_step),
+                    round(1e9 / (0.6 * def_step)),
+                    round(1e9 / (1.2 * def_step)),
+                    round(1e9 / mean_ticks),
+                )
+            def_step = mean_ticks
+        return round(1e9 / mean_ticks)
 
     def detect_half_stop(self) -> bool:
         """Look into the spacing between time-steps to determine use of half stop."""
-        events = self.events_sig[:1000, :]  # speedup for large datasets
-        return np.sum((events > 1.333 * self.dur_tick) & (events < 1.667 * self.dur_tick)) > 0
+        durs_tick = self.events_dur_ticks[: self.TRYOUT_SIZE]  # speedup for large datasets
+        return np.sum((durs_tick > 1.333) & (durs_tick < 1.667)) > 0
+        # TODO: should be at least 1/8 ... 1/32 of len
 
     def detect_dataframe_length(self) -> int:
         """Try to determine length of dataframe.
@@ -236,8 +256,14 @@ class Uart:
         symbol: int = 0
         t_start: float | None = None
         content: list = []
+        event_size: int = min(
+            len(self.events_ts_ns), len(self.events_val), len(self.events_dur_ticks)
+        )
 
-        for time, value, steps in self.events_sig:
+        for index_ in range(event_size):
+            time = self.events_ts_ns[index_]
+            value = self.events_val[index_]
+            steps = self.events_dur_ticks[index_]
             if steps > self.frame_length:
                 if value:
                     # long pause on High -> reset frame
@@ -252,7 +278,7 @@ class Uart:
             if pos_df is None and value == 0:
                 # Start of frame (first low after pause / EOF)
                 pos_df = 0
-                steps -= 1  # ruff: ignore[redefined-loop-name]
+                steps -= 1
                 t_start = time
             if pos_df is not None:
                 if round(steps) >= 1 and value:
