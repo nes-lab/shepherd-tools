@@ -5,7 +5,9 @@
     description: I-V Surface of an emulated PV cell setup. Uses a multivariate random
       walk to determine open-circuit voltages for the cells. Uses the given PV panel
       model to calculate terminal current at given terminal voltage. Applies a voltage
-      ramp to generate I-V surfaces.
+      ramp to generate I-V surfaces. Note that the random walk has a downward energy-trend
+      over time. At 1 h it's visible, but after 3 h all but one node have minimal
+      energy left.
     comment: created with extra\eenv_generator\ivsurfaces_multivariate_random_walk.py
     created: '2026-02-04T01:41:10.458220'
     updated_last: '2026-02-04T01:41:10.458223'
