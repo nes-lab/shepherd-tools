@@ -1,4 +1,9 @@
-"""I-V Surface generation script for a multivariate random walk of sample PV panels."""
+"""I-V Surface generation script for a multivariate random walk of sample PV panels.
+
+Note: the random walk is okay for short-term traces,
+    but after one hour a clear down-trend is visible.
+    3h in and all but one node have minimal energy.
+"""
 
 import math
 from collections.abc import Callable
@@ -40,7 +45,9 @@ class Params(BaseModel):
         "I-V Surface of an emulated PV cell setup. "
         "Uses a multivariate random walk to determine open-circuit voltages for the cells. "
         "Uses the given PV panel model to calculate terminal current at given terminal voltage. "
-        "Applies a voltage ramp to generate I-V surfaces."
+        "Applies a voltage ramp to generate I-V surfaces. Note that the random walk has a downward "
+        "energy-trend over time. At 1 h it's visible, but after 3 h all but one node have minimal "
+        "energy left."
     )
     metadata: dict[str, Any] = {
         "seed": common_seed,
