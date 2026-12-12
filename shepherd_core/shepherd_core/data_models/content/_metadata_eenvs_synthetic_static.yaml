@@ -4,24 +4,26 @@
     name: synthetic_static_1000mV_50mA
     description: Virtual Bench Power Supply, 1.000 V, 0.050 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:31.816771
-    updated_last: 2026-02-02 18:22:31.816774
+    created: '2026-02-02T18:22:31.816771'
+    updated_last: '2026-02-02T18:22:31.816774'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_50mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_50mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 179.99999950000003
+      duration: 14400.0
+      energy_Ws: 719.9999994999952
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 1.0
       current_A: 0.05
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -29,24 +31,26 @@
     name: synthetic_static_1000mV_10mA
     description: Virtual Bench Power Supply, 1.000 V, 0.010 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:32.606448
-    updated_last: 2026-02-02 18:22:32.606451
+    created: '2026-02-02T18:22:32.606448'
+    updated_last: '2026-02-02T18:22:32.606451'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_10mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_10mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 35.999999899999935
+      duration: 14400.0
+      energy_Ws: 143.99999989999998
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 1.0
       current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -54,24 +58,26 @@
     name: synthetic_static_1000mV_5mA
     description: Virtual Bench Power Supply, 1.000 V, 0.005 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:33.399919
-    updated_last: 2026-02-02 18:22:33.399923
+    created: '2026-02-02T18:22:33.399919'
+    updated_last: '2026-02-02T18:22:33.399923'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_5mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_5mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 17.999999949999967
+      duration: 14400.0
+      energy_Ws: 71.99999994999999
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 1.0
       current_A: 0.005
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -79,24 +85,26 @@
     name: synthetic_static_1000mV_20mA
     description: Virtual Bench Power Supply, 1.000 V, 0.020 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:34.195149
-    updated_last: 2026-02-02 18:22:34.195152
+    created: '2026-02-02T18:22:34.195149'
+    updated_last: '2026-02-02T18:22:34.195152'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_20mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_20mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 71.99999979999987
+      duration: 14400.0
+      energy_Ws: 287.99999979999996
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 1.0
       current_A: 0.02
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -104,24 +112,26 @@
     name: synthetic_static_1000mV_2mA
     description: Virtual Bench Power Supply, 1.000 V, 0.002 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:34.980397
-    updated_last: 2026-02-02 18:22:34.980400
+    created: '2026-02-02T18:22:34.980397'
+    updated_last: '2026-02-02T18:22:34.980400'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_2mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_2mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 7.199999980000004
+      duration: 14400.0
+      energy_Ws: 28.79999998000002
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 1.0
       current_A: 0.002
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -129,24 +139,26 @@
     name: synthetic_static_1000mV_1mA
     description: Virtual Bench Power Supply, 1.000 V, 0.001 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:35.775949
-    updated_last: 2026-02-02 18:22:35.775952
+    created: '2026-02-02T18:22:35.775949'
+    updated_last: '2026-02-02T18:22:35.775952'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_1mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_1mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 3.599999990000002
+      duration: 14400.0
+      energy_Ws: 14.39999999000001
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 1.0
       current_A: 0.001
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -154,24 +166,26 @@
     name: synthetic_static_2000mV_50mA
     description: Virtual Bench Power Supply, 2.000 V, 0.050 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:36.541933
-    updated_last: 2026-02-02 18:22:36.541937
+    created: '2026-02-02T18:22:36.541933'
+    updated_last: '2026-02-02T18:22:36.541937'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_50mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_50mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 359.99999900000006
+      duration: 14400.0
+      energy_Ws: 1439.9999989999903
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 2.0
       current_A: 0.05
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -179,24 +193,26 @@
     name: synthetic_static_2000mV_10mA
     description: Virtual Bench Power Supply, 2.000 V, 0.010 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:37.349095
-    updated_last: 2026-02-02 18:22:37.349097
+    created: '2026-02-02T18:22:37.349095'
+    updated_last: '2026-02-02T18:22:37.349097'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_10mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_10mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 71.99999979999987
+      duration: 14400.0
+      energy_Ws: 287.99999979999996
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 2.0
       current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -204,24 +220,26 @@
     name: synthetic_static_2000mV_5mA
     description: Virtual Bench Power Supply, 2.000 V, 0.005 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:38.143462
-    updated_last: 2026-02-02 18:22:38.143466
+    created: '2026-02-02T18:22:38.143462'
+    updated_last: '2026-02-02T18:22:38.143466'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_5mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_5mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 35.999999899999935
+      duration: 14400.0
+      energy_Ws: 143.99999989999998
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 2.0
       current_A: 0.005
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -229,24 +247,26 @@
     name: synthetic_static_2000mV_20mA
     description: Virtual Bench Power Supply, 2.000 V, 0.020 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:38.925097
-    updated_last: 2026-02-02 18:22:38.925100
+    created: '2026-02-02T18:22:38.925097'
+    updated_last: '2026-02-02T18:22:38.925100'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_20mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_20mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 143.99999959999974
+      duration: 14400.0
+      energy_Ws: 575.9999995999999
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 2.0
       current_A: 0.02
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -254,24 +274,26 @@
     name: synthetic_static_2000mV_2mA
     description: Virtual Bench Power Supply, 2.000 V, 0.002 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:39.707740
-    updated_last: 2026-02-02 18:22:39.707745
+    created: '2026-02-02T18:22:39.707740'
+    updated_last: '2026-02-02T18:22:39.707745'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_2mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_2mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 14.399999960000008
+      duration: 14400.0
+      energy_Ws: 57.59999996000004
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 2.0
       current_A: 0.002
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -279,24 +301,26 @@
     name: synthetic_static_2000mV_1mA
     description: Virtual Bench Power Supply, 2.000 V, 0.001 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:40.488394
-    updated_last: 2026-02-02 18:22:40.488397
+    created: '2026-02-02T18:22:40.488394'
+    updated_last: '2026-02-02T18:22:40.488397'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_1mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_1mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 7.199999980000004
+      duration: 14400.0
+      energy_Ws: 28.79999998000002
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 2.0
       current_A: 0.001
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -304,24 +328,26 @@
     name: synthetic_static_3000mV_50mA
     description: Virtual Bench Power Supply, 3.000 V, 0.050 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:41.289728
-    updated_last: 2026-02-02 18:22:41.289731
+    created: '2026-02-02T18:22:41.289728'
+    updated_last: '2026-02-02T18:22:41.289731'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_50mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_50mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 539.9999985000002
+      duration: 14400.0
+      energy_Ws: 2159.999998500007
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 3.0
       current_A: 0.05
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -329,24 +355,26 @@
     name: synthetic_static_3000mV_10mA
     description: Virtual Bench Power Supply, 3.000 V, 0.010 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:42.088457
-    updated_last: 2026-02-02 18:22:42.088460
+    created: '2026-02-02T18:22:42.088457'
+    updated_last: '2026-02-02T18:22:42.088460'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_10mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_10mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 107.9999996999999
+      duration: 14400.0
+      energy_Ws: 431.9999996999992
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 3.0
       current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -354,24 +382,26 @@
     name: synthetic_static_3000mV_5mA
     description: Virtual Bench Power Supply, 3.000 V, 0.005 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:42.874173
-    updated_last: 2026-02-02 18:22:42.874177
+    created: '2026-02-02T18:22:42.874173'
+    updated_last: '2026-02-02T18:22:42.874177'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_5mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_5mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 53.99999984999995
+      duration: 14400.0
+      energy_Ws: 215.9999998499996
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 3.0
       current_A: 0.005
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -379,24 +409,26 @@
     name: synthetic_static_3000mV_20mA
     description: Virtual Bench Power Supply, 3.000 V, 0.020 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:43.670107
-    updated_last: 2026-02-02 18:22:43.670109
+    created: '2026-02-02T18:22:43.670107'
+    updated_last: '2026-02-02T18:22:43.670109'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_20mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_20mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 215.9999993999998
+      duration: 14400.0
+      energy_Ws: 863.9999993999984
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 3.0
       current_A: 0.02
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -404,24 +436,26 @@
     name: synthetic_static_3000mV_2mA
     description: Virtual Bench Power Supply, 3.000 V, 0.002 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:44.446962
-    updated_last: 2026-02-02 18:22:44.446965
+    created: '2026-02-02T18:22:44.446962'
+    updated_last: '2026-02-02T18:22:44.446965'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_2mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_2mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 21.59999993999997
+      duration: 14400.0
+      energy_Ws: 86.39999993999926
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 3.0
       current_A: 0.002
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
 - datatype: EnergyEnvironment
   parameters:
@@ -429,22 +463,24 @@
     name: synthetic_static_3000mV_1mA
     description: Virtual Bench Power Supply, 3.000 V, 0.001 A
     comment: created with extra\eenv_generator\ivtraces_static.py
-    created: 2026-02-02 18:22:45.244984
-    updated_last: 2026-02-02 18:22:45.244988
+    created: '2026-02-02T18:22:45.244984'
+    updated_last: '2026-02-02T18:22:45.244988'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_1mA.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_1mA.h5
       data_type: ivsample
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 10.799999969999986
+      duration: 14400.0
+      energy_Ws: 43.19999996999963
       valid: true
       repetitions_ok: true
     metadata:
       voltage_V: 3.0
       current_A: 0.001
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []

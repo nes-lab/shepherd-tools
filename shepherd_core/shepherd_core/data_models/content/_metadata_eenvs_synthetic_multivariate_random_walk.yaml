@@ -7,152 +7,292 @@
       model to calculate terminal current at given terminal voltage. Applies a voltage
       ramp to generate I-V surfaces.
     comment: created with extra\eenv_generator\ivsurfaces_multivariate_random_walk.py
-    created: 2026-02-04 01:41:10.458220
-    updated_last: 2026-02-04 01:41:10.458223
+    created: '2026-02-04T01:41:10.458220'
+    updated_last: '2026-02-04T01:41:10.458223'
     owner: Ingmar
     group: NES_Lab
     visible2group: true
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node000.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node000.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.012670993022019364
+      duration: 10800.0
+      energy_Ws: 0.020838120536599697
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node001.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node001.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.018150813646026862
+      duration: 10800.0
+      energy_Ws: 0.0151359186975617
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node002.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node002.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.03456454374414245
+      duration: 10800.0
+      energy_Ws: 0.02837966945260004
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node003.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node003.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.011808918940583318
+      duration: 10800.0
+      energy_Ws: 0.019430541466959814
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node004.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node004.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.011777509655762535
+      duration: 10800.0
+      energy_Ws: 0.020858325320879077
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node005.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node005.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.007043031316072379
+      duration: 10800.0
+      energy_Ws: 0.02160757273338933
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node006.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node006.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.027921367255342597
+      duration: 10800.0
+      energy_Ws: 0.023210865574839066
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node007.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node007.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.009883351119412478
+      duration: 10800.0
+      energy_Ws: 0.018033184245055515
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node008.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node008.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.010574490655850824
+      duration: 10800.0
+      energy_Ws: 0.02382556387404307
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node009.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node009.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.01681716745010846
+      duration: 10800.0
+      energy_Ws: 0.016844526276545653
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node010.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node010.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.04923246052215327
+      duration: 10800.0
+      energy_Ws: 0.022780841246480336
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node011.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node011.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.013762961640616482
+      duration: 10800.0
+      energy_Ws: 0.02521107945125959
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node012.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node012.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.03332515012601685
+      duration: 10800.0
+      energy_Ws: 0.015360838510891501
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node013.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node013.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.023600358921435388
+      duration: 10800.0
+      energy_Ws: 0.023271295460890757
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node014.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node014.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.010216483587503277
+      duration: 10800.0
+      energy_Ws: 0.01894112586928809
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node015.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node015.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.009871690218167861
+      duration: 10800.0
+      energy_Ws: 0.041086393113036274
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node016.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node016.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.013943792853158814
+      duration: 10800.0
+      energy_Ws: 0.04453563093868745
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node017.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node017.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.007658294112056571
+      duration: 10800.0
+      energy_Ws: 0.0490234146604605
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node018.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node018.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.019655537117916712
+      duration: 10800.0
+      energy_Ws: 0.0400305919543439
       valid: true
       repetitions_ok: false
-    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_multivariate_random_walk/solar_ANYSOLAR_KXOB201K04F_T298K/node019.h5
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node019.h5
       data_type: ivcurve
       data_2_copy: false
-      duration: 3600.0
-      energy_Ws: 0.010217004731956402
+      duration: 10800.0
+      energy_Ws: 0.0169270370178993
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node020.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.04609715813364923
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node021.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.029043854649193093
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node022.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.05803915664807816
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node023.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.05535160624497059
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node024.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.014308134825365922
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node025.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.0828046812171733
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node026.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.0335748960645576
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node027.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.030572265244008627
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node028.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.025417235183528817
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node029.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.02131461244239869
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node030.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.01852582381992244
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node031.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.045921961294860404
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node032.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.053190939084003935
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node033.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.027469921292188167
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node034.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.020929410602325026
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node035.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.019051847972046797
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node036.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.010636819876026531
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node037.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.06089348035885926
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node038.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.041945948404484526
+      valid: true
+      repetitions_ok: false
+    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_multivariate_random_walk\solar_ANYSOLAR_KXOB201K04F_T298K\node039.h5
+      data_type: ivcurve
+      data_2_copy: false
+      duration: 10800.0
+      energy_Ws: 0.02054019720981831
       valid: true
       repetitions_ok: false
     metadata:
@@ -161,4 +301,6 @@
       energy source: multivariate random walk that mimics natural sun light and clouds
       transducer: ANYSOLAR KXOB201K04F (PV)
       temperature: 25 degC
+    rescale_factor: 1.0
+    time_start_offset: 0
     modifications: []
