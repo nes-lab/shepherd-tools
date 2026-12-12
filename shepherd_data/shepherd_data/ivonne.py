@@ -28,12 +28,12 @@ from .mppt import OptimalTracker
 from .mppt import iv_model
 
 
-def get_voc(coeffs: pd.DataFrame):  # ruff: ignore[missing-return-type-public-function]
+def get_voc(coeffs: pd.DataFrame):  # ruff: ignore[missing-return-annotation-for-public-function]
     """Open-circuit voltage of IV curve with given coefficients."""
     return np.log(coeffs["a"] / coeffs["b"] + 1) / coeffs["c"]
 
 
-def get_isc(coeffs: pd.DataFrame):  # ruff: ignore[missing-return-type-public-function]
+def get_isc(coeffs: pd.DataFrame):  # ruff: ignore[missing-return-annotation-for-public-function]
     """Short-circuit current of IV curve with given coefficients."""
     return coeffs["a"]
 

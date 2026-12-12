@@ -203,7 +203,7 @@ class VirtualStorageConfig(ContentModel, title="Config for the virtual energy st
 
     @classmethod
     @validate_call
-    def capacitor(  # ruff: ignore[too-many-positional-arguments]
+    def capacitor(  # ruff: ignore[too-many-positional-parameters]
         cls,
         C_uF: PositiveFloat,
         V_rated: PositiveFloat,

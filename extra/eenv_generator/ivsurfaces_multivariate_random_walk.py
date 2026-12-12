@@ -74,7 +74,7 @@ class SDMNoRP:
     T_stc: float = 25 + const.zero_Celsius  # 25 C in Kelvin
     g_stc: float = 1000  # W/m2
 
-    def __init__(  # ruff: ignore[too-many-positional-arguments]
+    def __init__(  # ruff: ignore[too-many-positional-parameters]
         self,
         name: str,
         I_SC_stc: float,
@@ -222,7 +222,7 @@ class MultivarRndWalk(EEnvGenerator):
     a voltage ramp to generate surfaces.
     """
 
-    def __init__(  # ruff: ignore[too-many-positional-arguments]
+    def __init__(  # ruff: ignore[too-many-positional-parameters]
         self,
         node_count: int,
         seed: int | None,
