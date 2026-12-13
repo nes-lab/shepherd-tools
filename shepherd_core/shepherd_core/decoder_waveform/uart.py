@@ -24,6 +24,12 @@ This decoder instead
 Assumptions: 8N1-style frames (data length configurable, no parity), LSB first,
 idle = HIGH (non-inverted; inversion is detected automatically).
 Everything is vectorized with numpy, only the frame chain needs a light loop.
+
+Features for the Future (TODO)
+
+- calculate edge-unsymmetry and correct for it (~10 ns, relevant > 500 kbaud)
+- improve memory footprint for large datasets by chunking
+
 """
 
 from dataclasses import dataclass
