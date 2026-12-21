@@ -92,7 +92,7 @@ shepherd_data = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "-vvv --stepwise" # opts: verbose result for each tests
+addopts = "-vvv -n auto" # opts: verbose result for each tests
 # TODO: add something like "--cov --cov-report html --cov-report term-missing --cov-fail-under 95"
 
 [tool.coverage.run]
