@@ -57,6 +57,7 @@ dev = []
 
 test = [
     "pytest",
+    "pytest-xdist",
     "coverage",
 ]
 all = ["shepherd-core[elf,inventory,dev,test]"]

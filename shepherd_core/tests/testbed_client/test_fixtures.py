@@ -33,7 +33,7 @@ def test_fixtures_are_components_or_content() -> None:
 
 
 @pytest.mark.parametrize(
-    "model_type", set(tb_client.list_resource_types()) & set(content_supported.keys())
+    "model_type", sorted(set(tb_client.list_resource_types()) & set(content_supported.keys()))
 )
 def test_fixtures_instantiate_content(model_type: str) -> None:
     content_names = tb_client.list_resource_names(model_type)
@@ -44,7 +44,7 @@ def test_fixtures_instantiate_content(model_type: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "model_type", set(tb_client.list_resource_types()) & set(content_supported.keys())
+    "model_type", sorted(set(tb_client.list_resource_types()) & set(content_supported.keys()))
 )
 def test_fixtures_instantiate_contents(model_type: str) -> None:
     content_names = tb_client.list_resource_names(model_type)
@@ -55,7 +55,7 @@ def test_fixtures_instantiate_contents(model_type: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "model_type", set(tb_client.list_resource_types()) & set(components_supported.keys())
+    "model_type", sorted(set(tb_client.list_resource_types()) & set(components_supported.keys()))
 )
 def test_fixtures_instantiate_components(model_type: str) -> None:
     content_names = tb_client.list_resource_names(model_type)
