@@ -54,6 +54,7 @@ dev = [
 test = [
     "shepherd-core[test]",
     "pytest",
+    "pytest-xdist",
     "pytest-click",
     "coverage",
 ]
