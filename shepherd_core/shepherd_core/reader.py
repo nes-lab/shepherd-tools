@@ -620,6 +620,8 @@ class Reader:
         :return: True if OK
         """
         diffs = self._data_timediffs()
+        if len(diffs) == 0:
+            return True  # no recording
         if len(diffs) > 1:
             self._logger.warning(
                 "Time-jumps detected -> expected equal steps, but got: %s s", diffs
