@@ -1,6 +1,23 @@
 # History of Changes
 
-## v2026.12.1 unreleased
+## v2026.12.2 unreleased
+
+Improve UART-decoder by estimating the asymmetry in edge-skew.
+This helps to increase the error-margin at higher baud rates.
+
+legacy:
+```text
+tgt_gpio01_uart_Tx: baud=941226 (bit 1062.44 ns), 17354473 symbols, 2 framing errors, worst edge margin 0.496 bit
+tgt_gpio01_uart_Tx: baud=999943 (bit 1000.06 ns), 18661559 symbols, 17 framing errors, worst edge margin 0.500 bit
+```
+
+with compensation:
+```text
+tgt_gpio01_uart_Tx: baud=941286 (bit 1062.38 ns), 17354542 symbols, 1 framing errors, worst edge margin 0.488 bit, edge skew -3.3 ns
+tgt_gpio01_uart_Tx: baud=1000136 (bit 999.86 ns), 18661559 symbols, 19 framing errors, worst edge margin 0.498 bit, edge skew -9.7 ns
+```
+
+## v2026.12.1
 
 - default compression of recordings was changed from gzip1 to lzf
   - main reason is to fix sync-drift of the observers

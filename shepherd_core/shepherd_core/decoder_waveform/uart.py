@@ -19,7 +19,15 @@ This decoder instead
    deviate up to ~0.5 bit without causing an error,
 3. reconstructs the sampled bit stream and frames it like a real UART
    (start bit -> N data bits -> stop bit, resync on next falling edge),
-   while flagging framing errors instead of silently producing garbage.
+   while flagging framing errors instead of silently producing garbage,
+4. compensates asymmetric edges: rising and falling edges have different
+   slew rates, so with a fixed logic threshold one edge type is detected
+   systematically later. LOW phases then measure ``k*T + skew`` and HIGH phases
+   ``k*T - skew``. The skew is estimated as half the difference of the circular
+   mean residuals of LOW- and HIGH-durations (circular mean = robust against
+   the large per-edge jitter) and subtracted from every rising edge
+   (falling edges stay the time-reference, they mark the start bits).
+   Without compensation every edge loses ``|skew| / 2`` of its 0.5-bit margin.
 
 Assumptions: 8N1-style frames (data length configurable, no parity), LSB first,
 idle = HIGH (non-inverted; inversion is detected automatically).
@@ -27,7 +35,6 @@ Everything is vectorized with numpy, only the frame chain needs a light loop.
 
 Features for the Future (TODO)
 
-- calculate edge-unsymmetry and correct for it (~10 ns, relevant > 500 kbaud)
 - improve memory footprint for large datasets by chunking
 
 """
@@ -51,6 +58,7 @@ class UartResult:
     symbols: np.ndarray  # uint8 / uint64 data per symbol
     frame_error: np.ndarray  # bool, stop bit was LOW
     edge_margin: np.ndarray  # per edge: |distance to grid| in bits (0 = perfect, 0.5 = ambiguous)
+    edge_skew_ns: float = 0.0  # delay of rising vs. falling edges that was compensated
 
     @property
     def text(self) -> str:
@@ -98,7 +106,8 @@ class UartResult:
         log.info(
             f"{name}: baud={self.baud_rate:.0f} (bit {self.bit_ns:.2f} ns), "
             f"{len(self.symbols)} symbols, {int(self.frame_error.sum())} framing errors, "
-            f"worst edge margin {self.edge_margin.max():.3f} bit"
+            f"worst edge margin {self.edge_margin.max():.3f} bit, "
+            f"edge skew {self.edge_skew_ns:.1f} ns"
         )
 
 
@@ -116,6 +125,7 @@ class Uart:
         idle_bits: float = 12.0,
         phase_window: int = 64,
         refine_baud: bool = True,
+        edge_skew_ns: float | None = None,
     ) -> None:
         """Prepare data to be processed as UART.
 
@@ -127,6 +137,10 @@ class Uart:
         :param idle_bits: HIGH-time [bits] that splits the stream into bursts
         :param phase_window: edges used for local clock-phase averaging (PLL bandwidth)
         :param refine_baud: fit the bit period to the data (recommended, MCUs are off-nominal)
+        :param edge_skew_ns: delay [ns] of rising edges relative to falling edges
+            (physical levels, before inversion) caused by asymmetric slew rates.
+            None -> estimate from the data, 0 -> no compensation (legacy behavior),
+            value -> use as given. Rising edges get shifted by -edge_skew_ns.
         """
         if events.shape[1] != 2:
             raise TypeError(
@@ -150,6 +164,15 @@ class Uart:
 
         dur_ns = np.diff(self.ts).astype(np.float64)
         self.bit_ns = self.detect_bit_period(dur_ns, baud_rate, refine=refine_baud)
+
+        self.edge_skew_ns = 0.0
+        if edge_skew_ns != 0:
+            if edge_skew_ns is None:
+                self.edge_skew_ns = self.estimate_edge_skew(dur_ns, self.val)
+            else:
+                self.edge_skew_ns = float(edge_skew_ns)
+            self.ts = self.compensate_edge_skew(self.ts, self.val, self.edge_skew_ns)
+            dur_ns = np.diff(self.ts).astype(np.float64)
         self.inversion = self.detect_inversion(dur_ns) if inversion is None else inversion
         if self.inversion:
             self.val = ~self.val
@@ -157,19 +180,33 @@ class Uart:
     # ------------------------------------------------------------------ detection
 
     def detect_bit_period(
-        self, dur_ns: np.ndarray, baud_hint: float | None, *, refine: bool = True
+        self,
+        dur_ns: np.ndarray,
+        baud_hint: float | None,
+        *,
+        refine: bool = True,
     ) -> float:
         """Least-squares bit period: T = sum(d) / sum(round(d/T)), iterated.
 
         Long durations dominate the fit, so per-edge jitter averages out.
         """
         sample = dur_ns[:2_000_000]
+        # combine edge intervals of LOW & HIGH phase -> is free of edge-skew
+        sample = sample[:-1] + sample[1:]
+        min_bits = 2
 
-        bit = 1e9 / baud_hint if baud_hint is not None else self._coarse_bit_period(sample)
+        bit = (
+            1e9 / baud_hint
+            if baud_hint is not None
+            else self._coarse_bit_period(sample, min_bits=min_bits)
+        )
         if not refine:
             return bit
         for _ in range(20):
-            use = sample[(sample > 0.5 * bit) & (sample < (self.frame_length + 1.5) * bit)]
+            use = sample[
+                (sample > (min_bits - 0.5) * bit)
+                & (sample < (self.frame_length + min_bits + 0.5) * bit)
+            ]
             k = np.rint(use / bit)
             bit_new = use.sum() / k.sum()
             if abs(bit_new - bit) < 1e-4:
@@ -178,14 +215,46 @@ class Uart:
             bit = bit_new
         return float(bit)
 
-    def _coarse_bit_period(self, dur_ns: np.ndarray) -> float:
+    def estimate_edge_skew(self, dur_ns: np.ndarray, val: np.ndarray) -> float:
+        """Delay [ns] of rising edges relative to falling edges (physical levels).
+
+        LOW phase (falling -> rising edge) measures ``k*T + skew``,
+        HIGH phase (rising -> falling edge) measures ``k*T - skew``.
+        The circular mean of ``duration mod T`` per phase type is insensitive to
+        wrap-around of jittered durations; a small error of T shifts both
+        means alike and cancels in the difference.
+        Unambiguous for ``|skew| < T/2``.
+        """
+        dur_ns = np.asarray(dur_ns, dtype=np.float64)[:2_000_000]
+        level = np.asarray(val[:-1], dtype=bool)[: len(dur_ns)]  # level during each duration
+        inside = dur_ns < (self.frame_length + 1.5) * self.bit_ns  # skip idle phases
+        z = np.exp(2j * np.pi * dur_ns / self.bit_ns)
+        z_low = z[inside & ~level]
+        z_high = z[inside & level]
+        if len(z_low) < 16 or len(z_high) < 16:
+            return 0.0
+        res_low = np.angle(z_low.mean()) / (2 * np.pi) * self.bit_ns
+        res_high = np.angle(z_high.mean()) / (2 * np.pi) * self.bit_ns
+        return float((res_low - res_high) / 2)
+
+    @staticmethod
+    def compensate_edge_skew(ts: np.ndarray, val: np.ndarray, skew_ns: float) -> np.ndarray:
+        """Shift rising edges (physical level) by -skew; falling edges are the reference."""
+        shift = round(skew_ns)
+        if shift == 0:
+            return ts
+        out = ts - np.where(np.asarray(val, dtype=bool), shift, 0)
+        # a shift beyond a neighboring edge (pulse shorter than skew) must not reorder events
+        return np.maximum.accumulate(out)
+
+    def _coarse_bit_period(self, dur_ns: np.ndarray, min_bits: int = 1) -> float:
         """Comb search: largest period for which durations are integer multiples."""
         d = dur_ns[(dur_ns > 0)][:200_000]
-        p05 = np.percentile(d, 5)
+        p05 = np.percentile(d, 5) / min_bits
         candidates = np.linspace(0.7 * p05, 2.0 * p05, 600)
         errors = []
         for c in candidates:
-            sel = d[d < (self.frame_length + 2) * c]
+            sel = d[d < (self.frame_length + min_bits + 1) * c]
             x = sel / c
             errors.append(np.mean(np.abs(x - np.rint(x))) if len(sel) > 100 else 1.0)
         errors = np.asarray(errors)
@@ -306,6 +375,7 @@ class Uart:
             symbols=symbols,
             frame_error=stop == 0,
             edge_margin=margin,
+            edge_skew_ns=self.edge_skew_ns,
         )
 
     @classmethod
