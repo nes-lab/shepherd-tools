@@ -66,7 +66,8 @@ tgt_gpio01_uart_Tx: baud=1000136 (bit 999.86 ns), 18661559 symbols, 19 framing e
 ### UART-Decoder - Update 2
 
 Improve UART-decoder by adding a frame-resync and detect polarity by trial decoding.
-This helps with in some edge-cases at very high data-rates.
+This helps in some edge-cases at very high data-rates.
+In this case data has been dropped several times by the recorder due to high backpressure.
 
 ```text
 tgt_gpio01_uart_Tx: baud=1000129 (bit 999.87 ns), 18501749 symbols, 12948511 framing errors, worst edge margin 0.500 bit, edge skew -10.0 ns
