@@ -104,7 +104,7 @@ def simulate_source(  # ruff: ignore[too-many-locals]
                     ]
                     stats_sample += 1
 
-            e_out_Ws += (v_uV * i_nA).sum() * 1e-15 * file_inp.sample_interval_s
+            e_out_Ws += np.dot(v_uV, i_nA) * 1e-15 * file_inp.sample_interval_s
             if path_output:
                 v_out = cal_out.voltage.si_to_raw(1e-6 * v_uV)
                 i_out = cal_out.current.si_to_raw(1e-9 * i_nA)
