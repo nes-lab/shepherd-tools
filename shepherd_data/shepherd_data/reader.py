@@ -249,6 +249,7 @@ class Reader(CoreReader):
             desc=f"downsampling {data_src.name if isinstance(data_src, h5py.Dataset) else ''}",
             leave=False,
             disable=iterations < 8,
+            mininterval=1,
         ):
             slice_ds = data_src[
                 start_n + iter_ * chunk_size_inp : start_n + (iter_ + 1) * chunk_size_inp
@@ -434,6 +435,7 @@ class Reader(CoreReader):
                 desc=f"resampling {data_src.name if isinstance(data_src, h5py.Dataset) else ''}",
                 leave=False,
                 disable=iterations < 8,
+                mininterval=1,
             ):
                 tmin = data_src[slice_inp_now]
                 slice_inp_now += slice_inp_len

@@ -74,7 +74,11 @@ def simulate_source(  # ruff: ignore[too-many-locals]
             stats_internal = None
 
         for t_, v_inp, i_inp in tqdm(
-            file_inp.read(is_raw=True), total=file_inp.chunks_n, desc="Chunk", leave=False
+            file_inp.read(is_raw=True),
+            total=file_inp.chunks_n,
+            desc="Chunk",
+            leave=False,
+            mininterval=1,
         ):
             v_uV = 1e6 * cal_inp.voltage.raw_to_si(v_inp)
             i_nA = 1e9 * cal_inp.current.raw_to_si(i_inp) * eenv_rescale_factor

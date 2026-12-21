@@ -520,6 +520,7 @@ def convert_harvest(in_data: Path, *, recurse: bool = False, force: bool = False
                         total=shpr.chunks_n,
                         desc="Chunk",
                         leave=False,
+                        mininterval=1,
                     )
                     for _, v_, c_ in gen_data:
                         hrvw.append_iv_data_si(voltage=v_, current=c_)
