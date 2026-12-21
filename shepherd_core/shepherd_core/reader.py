@@ -15,7 +15,6 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Self
-from typing import final
 
 import h5py
 import numpy as np
@@ -47,7 +46,7 @@ class Reader:
 
     """
 
-    CHUNK_SAMPLES_N: final[int] = 10_000
+    CHUNK_SAMPLES_N: int = 10_000
 
     MODE_TO_DTYPE: Mapping[str, Sequence[EnergyDType]] = MappingProxyType(
         {
@@ -121,7 +120,8 @@ class Reader:
         self.ds_time: h5py.Dataset = self.h5file["data"]["time"]
         self.ds_voltage: h5py.Dataset = self.h5file["data"]["voltage"]
         self.ds_current: h5py.Dataset = self.h5file["data"]["current"]
-        self.ds_energy: float | None = None
+
+        self.energy_Ws: float | None = None
 
         # retrieve cal-data
         if not hasattr(self, "_cal"):
@@ -500,8 +500,8 @@ class Reader:
 
         :return: sampled energy in Ws (watt-seconds)
         """
-        if self.ds_energy is not None:
-            return self.ds_energy  # mnemonic fast-lane
+        if self.energy_Ws is not None:
+            return self.energy_Ws  # mnemonic fast-lane
 
         iterations = math.ceil(self.samples_n / self.max_elements)
         job_iter = trange(
@@ -515,12 +515,18 @@ class Reader:
 
         def _calc_energy(idx_start: int) -> float:
             idx_stop = min(idx_start + self.max_elements, self.samples_n)
-            vol_v = self._cal.voltage.raw_to_si(self.ds_voltage[idx_start:idx_stop])
-            cur_a = self._cal.current.raw_to_si(self.ds_current[idx_start:idx_stop])
-            return (vol_v[:] * cur_a[:]).sum() * self.sample_interval_s
+            return (
+                np.dot(
+                    self._cal.voltage.raw_to_si(self.ds_voltage[idx_start:idx_stop]),
+                    self._cal.current.raw_to_si(self.ds_current[idx_start:idx_stop]),
+                )
+                * self.sample_interval_s
+            )
 
-        energy_ws = [_calc_energy(i) for i in job_iter]
-        return float(sum(energy_ws))
+        energy_Ws = [_calc_energy(i) for i in job_iter]
+        energy_Ws = float(sum(energy_Ws)) * self.sample_interval_s
+        self.energy_Ws = energy_Ws
+        return energy_Ws
 
     def _dset_statistics(
         self, dset: h5py.Dataset, cal: CalibrationPair | None = None
