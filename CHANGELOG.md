@@ -1,6 +1,42 @@
 # History of Changes
 
-## v2026.11.2 unreleased
+## v2026.12.1 unreleased
+
+- default compression of recordings was changed from gzip1 to lzf
+  - main reason is to fix sync-drift of the observers
+  - despite the less effective compression of lzf it tends to run better on the testbed
+  - main caveat - lzf is not native for hdf5, but the official lib includes it
+  - in the near future the testbed-server will re-compress the files before download to make them fully standard-conform
+- establish mnemonic fast-path for expensive energy()-calculation
+- reduce big-chunk-mode to 5x instead of 10x (default is 10 kSamples)
+- improve debug-output of core- & hrv-reader
+
+### Extended EEnvs
+
+The energy environments got extended to 4 h and 40 nodes for future-safety.
+At the same time they are now compressed with gzip6 and shuffle.
+The bonito-recordings compress from 524 to 179 kbit/s and the synthetic data goes down from 270 to 10 kbit/s.
+
+### New UART-Decoder for GPIO-Recordings
+
+While the UART-logger uses Linux tools on the observer and is therefore bound to max 460 kbaud, this tool can decode higher baud rates from the gpio recordings.
+Tests showed it working with 920 kbaud streamed from the [nRF-Benchmark](https://github.com/nes-lab/shepherd-targets/tree/main/firmware/nrf52_benchmark_uart)-firmware.
+The decoder will give the user information about the process (see log below).
+Framing errors may happen at the beginning & end of a recording due to the decoupled targets.
+So this will report 0 to 2 errors here by design.
+If the error count increases (like in the 1 MBaud log below) it is helpful to look at the edge margin.
+With an edge margin number close to 0.5 the algorithm can't decode the actual bit-values reliably.
+Lowering the bitrate should improve the situation.
+
+```text
+tgt_gpio01_uart_Tx: baud=115953 (bit 8624.21 ns), 2780602 symbols, 2 framing errors, worst edge margin 0.245 bit
+tgt_gpio01_uart_Tx: baud=231905 (bit 4312.11 ns), 5556546 symbols, 1 framing errors, worst edge margin 0.147 bit
+tgt_gpio01_uart_Tx: baud=470631 (bit 2124.81 ns), 10252161 symbols, 2 framing errors, worst edge margin 0.251 bit
+tgt_gpio01_uart_Tx: baud=941226 (bit 1062.44 ns), 17354473 symbols, 2 framing errors, worst edge margin 0.496 bit
+tgt_gpio01_uart_Tx: baud=999943 (bit 1000.06 ns), 18661559 symbols, 17 framing errors, worst edge margin 0.500 bit
+```
+
+## v2026.11.2
 
 - fix TestbedClient()
 
