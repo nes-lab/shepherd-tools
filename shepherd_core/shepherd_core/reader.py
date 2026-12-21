@@ -511,6 +511,7 @@ class Reader:
             desc="energy",
             leave=False,
             disable=iterations < 8,
+            mininterval=1,
         )
 
         def _calc_energy(idx_start: int) -> float:
@@ -552,6 +553,7 @@ class Reader:
             desc=f"{dset.name}-stats",
             leave=False,
             disable=iterations < 8,
+            mininterval=1,
         )
 
         def _calc_statistics(data: np.ndarray) -> list:
@@ -590,13 +592,14 @@ class Reader:
             desc="timediff",
             leave=False,
             disable=iterations < 8,
+            mininterval=1,
         )
 
         def calc_timediffs(idx_start: int) -> list:
             ds_time = self.ds_time[
                 idx_start : (idx_start + self.max_elements) : self.CHUNK_SAMPLES_N
             ].astype(np.int64)
-            diffs_np = np.unique(ds_time[1:] - ds_time[0:-1], return_counts=False)
+            diffs_np = np.unique(np.diff(ds_time), return_counts=False)
             return list(np.array(diffs_np))
 
         diffs_ll = [calc_timediffs(i) for i in job_iter]
