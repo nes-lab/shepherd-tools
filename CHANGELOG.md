@@ -8,6 +8,7 @@
   - main caveat - lzf is not native for hdf5, but the official lib includes it
   - in the near future the testbed-server will re-compress the files before download to make them fully standard-conform
 - establish mnemonic fast-path for expensive energy()-calculation
+- speed up energy-calculation of Reader and simulations by using numpy
 - reduce big-chunk-mode to 5x instead of 10x (default is 10 kSamples)
 - improve debug-output of core- & hrv-reader
 
