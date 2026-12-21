@@ -837,21 +837,16 @@ class Reader:
             self._logger.info("File already exists, will skip '%s'", path_log.name)
             return
 
-        if add_timestamps:
-            with path_log.open("w", encoding="utf-8") as log_file:
-                for line in content:
-                    with suppress(TypeError):
-                        if add_timestamps:
-                            timestamp = datetime.fromtimestamp(float(line[0]), tz=local_tz())
-                            log_file.write(timestamp.strftime("%Y-%m-%d %H:%M:%S.%f") + ":\t")
-                        log_file.write(str(str.encode(line[1])))
-                        # TODO: does this produce "\tb'abc'"?
-                        log_file.write("\n")
-        else:
-            with path_log.open("wb") as log_file:
-                for line in content:
-                    with suppress(TypeError):
-                        log_file.write(str.encode(line[1]))
+        with path_log.open("wb") as log_file:
+            for line in content:
+                with suppress(TypeError):
+                    if add_timestamps:
+                        timestamp = datetime.fromtimestamp(float(line[0]) * 1e-9, tz=local_tz())
+                        log_file.write(
+                            str.encode(timestamp.strftime("%Y-%m-%d %H:%M:%S.%f") + ":\t")
+                        )
+                    log_file.write(str.encode(line[1]))
+                    # TODO: does this produce "\tb'abc'"?
 
     @deprecated("use .waveform_to_uart_log() instead")
     def gpio_to_uart(self) -> np.ndarray | None:
