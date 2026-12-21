@@ -134,7 +134,7 @@ class Uart:
         :param frame_length: data bits per frame
         :param stop_bits: number of stop bits (only used for framing distance)
         :param inversion: None -> auto-detect via idle-level
-        :param idle_bits: HIGH-time [bits] that splits the stream into bursts
+        :param idle_bits: constant-level time [bits] that splits the stream into bursts
         :param phase_window: edges used for local clock-phase averaging (PLL bandwidth)
         :param refine_baud: fit the bit period to the data (recommended, MCUs are off-nominal)
         :param edge_skew_ns: delay [ns] of rising edges relative to falling edges
@@ -262,7 +262,39 @@ class Uart:
         good = candidates[errors <= errors.min() + 0.02]
         return float(good.max())
 
-    def detect_inversion(self, dur_ns: np.ndarray) -> bool:
+    def detect_inversion(self, dur_ns: np.ndarray, sample_size: int = 100_000) -> bool:
+        """Trial-decode a sample with both polarities, keep the one with fewer framing errors.
+
+        The idle-level vote (long pauses must be HIGH) is fooled by recorder
+        dropouts: a lost block of GPIO samples shows up as a long phase at an
+        arbitrary level. With wrong polarity the stop bit is data dependent,
+        so ~50 % of frames fail - that is a much clearer signal.
+        """
+        n = min(len(self.ts), sample_size)
+        if n >= 64:
+            events = np.column_stack([self.ts[:n], self.val[:n]])
+            errors = []
+            for inv in (False, True):
+                try:
+                    res = Uart(
+                        events,
+                        baud_rate=self.baud_rate,
+                        refine_baud=False,
+                        frame_length=self.frame_length,
+                        stop_bits=self.stop_bits,
+                        inversion=inv,
+                        idle_bits=self.idle_bits,
+                        phase_window=self.phase_window,
+                        edge_skew_ns=0,  # self.ts is already compensated
+                    ).decode()
+                    errors.append(float(res.frame_error.mean()))
+                except (ValueError, RuntimeError):
+                    errors.append(1.0)
+            if abs(errors[0] - errors[1]) > 0.05:
+                return errors[1] < errors[0]
+        return self._detect_inversion_by_idle(dur_ns)
+
+    def _detect_inversion_by_idle(self, dur_ns: np.ndarray) -> bool:
         """Idle (long pauses) must be HIGH for non-inverted UART."""
         long_ = dur_ns > (self.frame_length + 2) * self.bit_ns
         if long_.sum() == 0:
@@ -283,8 +315,9 @@ class Uart:
         resynchronized (new phase reference) so drift does not accumulate.
         """
         dur_ns = np.diff(self.ts)
-        # burst boundaries: long HIGH phases (idle)
-        gap = (dur_ns > self.idle_bits * self.bit_ns) & self.val[:-1]
+        # burst boundaries: long phases, HIGH = idle, LOW = break or recorder dropout
+        # (lost block of samples) -> resynchronize the clock phase in both cases
+        gap = dur_ns > self.idle_bits * self.bit_ns
         burst_id = np.concatenate([[0], np.cumsum(gap)])
         starts = np.flatnonzero(np.concatenate([[True], gap]))
         t_ref = self.ts[starts][burst_id]
@@ -345,10 +378,20 @@ class Uart:
         frame_bits = 1 + self.frame_length + 1
         falls = falls[falls + frame_bits <= len(bits)]
         nxt = np.searchsorted(falls, falls + frame_bits, side="left")
+        stop_ok = bits[falls + self.frame_length + 1] == 1
+        # long LOW phases (break or recorder dropout = lost block of samples):
+        # the line resumes mid-frame, so the first falling edge after it is likely a data bit
+        dur_low = (np.diff(pos) > self.idle_bits) & ~val[:-1]
+        resume = np.searchsorted(falls, pos[1:][dur_low], side="left")
+        resync = {
+            int(j): self._resync_frame(j, falls, nxt, stop_ok) for j in resume if j < len(falls)
+        }
+        self.resyncs = len(resync)
         chain = []
         j, n = 0, len(falls)
         nxt_l = nxt.tolist()
         while j < n:
+            j = resync.get(j, j)
             chain.append(j)
             j = nxt_l[j]
         start = falls[np.asarray(chain, dtype=np.int64)]
@@ -377,6 +420,34 @@ class Uart:
             edge_margin=margin,
             edge_skew_ns=self.edge_skew_ns,
         )
+
+    def _resync_frame(
+        self,
+        j0: int,
+        falls: np.ndarray,
+        nxt: np.ndarray,
+        stop_ok: np.ndarray,
+        lookahead: int = 8,
+    ) -> int:
+        """Choose the falling edge after j0 that starts a frame, judged by the following frames.
+
+        Candidates lie within one frame after falls[j0]; each is chained for
+        `lookahead` frames and the one with the fewest stop-bit errors wins
+        (earliest on a tie, so an idle line keeps its first falling edge).
+        """
+        frame_bits = 1 + self.frame_length + 1
+        j_end = int(np.searchsorted(falls, falls[j0] + frame_bits, side="left"))
+        best, best_err = j0, lookahead + 1
+        for cand in range(j0, max(j_end, j0 + 1)):
+            err, k = 0, cand
+            for _ in range(lookahead):
+                if k >= len(falls):
+                    break
+                err += int(not stop_ok[k])
+                k = int(nxt[k])
+            if err < best_err:
+                best, best_err = cand, err
+        return best
 
     @classmethod
     def from_shepherd(cls, file: Path, pin_name: str = "uart_Tx") -> Self:

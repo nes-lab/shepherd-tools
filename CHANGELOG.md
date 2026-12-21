@@ -1,23 +1,6 @@
 # History of Changes
 
-## v2026.12.2 unreleased
-
-Improve UART-decoder by estimating the asymmetry in edge-skew.
-This helps to increase the error-margin at higher baud rates.
-
-legacy:
-```text
-tgt_gpio01_uart_Tx: baud=941226 (bit 1062.44 ns), 17354473 symbols, 2 framing errors, worst edge margin 0.496 bit
-tgt_gpio01_uart_Tx: baud=999943 (bit 1000.06 ns), 18661559 symbols, 17 framing errors, worst edge margin 0.500 bit
-```
-
-with compensation:
-```text
-tgt_gpio01_uart_Tx: baud=941286 (bit 1062.38 ns), 17354542 symbols, 1 framing errors, worst edge margin 0.488 bit, edge skew -3.3 ns
-tgt_gpio01_uart_Tx: baud=1000136 (bit 999.86 ns), 18661559 symbols, 19 framing errors, worst edge margin 0.498 bit, edge skew -9.7 ns
-```
-
-## v2026.12.1
+## v2026.12.1 unreleased
 
 - default compression of recordings was changed from gzip1 to lzf
   - main reason is to fix sync-drift of the observers
@@ -47,10 +30,11 @@ While the UART-logger uses Linux tools on the observer and is therefore bound to
 Tests showed it working with 920 kbaud streamed from the [nRF-Benchmark](https://github.com/nes-lab/shepherd-targets/tree/main/firmware/nrf52_benchmark_uart)-firmware.
 The decoder will give the user information about the process (see log below).
 Framing errors may happen at the beginning & end of a recording due to the decoupled targets.
-So this will report 0 to 2 errors here by design.
+So this will report 0 to 2 errors - depending on the activity of the target.
 If the error count increases (like in the 1 MBaud log below) it is helpful to look at the edge margin.
 With an edge margin number close to 0.5 the algorithm can't decode the actual bit-values reliably.
 Lowering the bitrate should improve the situation.
+Not every framing error results in a wrongly decoded symbol due to nature of UART-frames containing more than the raw data.
 
 ```text
 tgt_gpio01_uart_Tx: baud=115953 (bit 8624.21 ns), 2780602 symbols, 2 framing errors, worst edge margin 0.245 bit
@@ -58,6 +42,35 @@ tgt_gpio01_uart_Tx: baud=231905 (bit 4312.11 ns), 5556546 symbols, 1 framing err
 tgt_gpio01_uart_Tx: baud=470631 (bit 2124.81 ns), 10252161 symbols, 2 framing errors, worst edge margin 0.251 bit
 tgt_gpio01_uart_Tx: baud=941226 (bit 1062.44 ns), 17354473 symbols, 2 framing errors, worst edge margin 0.496 bit
 tgt_gpio01_uart_Tx: baud=999943 (bit 1000.06 ns), 18661559 symbols, 17 framing errors, worst edge margin 0.500 bit
+```
+
+### UART-Decoder - Update 1
+
+Improve UART-decoder by estimating the asymmetry in edge-skew.
+This helps to increase the error-margin at higher baud rates.
+
+Legacy:
+
+```text
+tgt_gpio01_uart_Tx: baud=941226 (bit 1062.44 ns), 17354473 symbols, 2 framing errors, worst edge margin 0.496 bit
+tgt_gpio01_uart_Tx: baud=999943 (bit 1000.06 ns), 18661559 symbols, 17 framing errors, worst edge margin 0.500 bit
+```
+
+With compensation:
+
+```text
+tgt_gpio01_uart_Tx: baud=941286 (bit 1062.38 ns), 17354542 symbols, 1 framing errors, worst edge margin 0.488 bit, edge skew -3.3 ns
+tgt_gpio01_uart_Tx: baud=1000136 (bit 999.86 ns), 18661559 symbols, 19 framing errors, worst edge margin 0.498 bit, edge skew -9.7 ns
+```
+
+### UART-Decoder - Update 2
+
+Improve UART-decoder by adding a frame-resync and detect polarity by trial decoding.
+This helps with in some edge-cases at very high data-rates.
+
+```text
+tgt_gpio01_uart_Tx: baud=1000129 (bit 999.87 ns), 18501749 symbols, 12948511 framing errors, worst edge margin 0.500 bit, edge skew -10.0 ns
+tgt_gpio01_uart_Tx: baud=1000129 (bit 999.87 ns), 18501751 symbols, 13 framing errors, worst edge margin 0.500 bit, edge skew -10.0 ns
 ```
 
 ## v2026.11.2

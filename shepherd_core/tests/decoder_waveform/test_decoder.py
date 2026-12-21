@@ -75,3 +75,32 @@ def test_decode_uart_symmetric_edges_unchanged() -> None:
     res_off = Uart(events, edge_skew_ns=0).decode()
     assert res_auto.text == res_off.text == TEXT
     assert abs(res_auto.edge_skew_ns) < 0.02 * 1e9 / 921_600
+
+
+def test_decode_uart_with_recorder_dropouts() -> None:
+    """Lost blocks of edges (recorder buffer overrun) leave long LOW phases.
+
+    They must neither flip the polarity detection (more long LOW than HIGH phases)
+    nor keep the framing misaligned once the stream resumes mid-frame.
+    """
+    lines = "".join(f"line {i:04d}: The quick brown fox jumps.\n" for i in range(300))
+    events = _uart_waveform(lines, 1e6, skew_bit=0.0, jitter_bit=0.08)
+    drop_at = [1500, 4000, 6500, 9000, 11500]
+    keep = np.ones(len(events), dtype=bool)
+    for i in drop_at:
+        i0 = i + np.flatnonzero(events[i:, 1] == 0)[0]  # last kept edge is falling -> LOW gap
+        i1 = i0 + 300 + np.flatnonzero(events[i0 + 300 :, 1] == 1)[0]  # resume with rising
+        keep[i0 + 1 : i1] = False
+    events = events[keep]
+
+    uart = Uart(events, baud_rate=1e6)
+    res = uart.decode()
+    assert not uart.inversion
+    assert uart.resyncs == len(drop_at)
+    assert res.frame_error.sum() <= len(drop_at) + 1
+
+    decoded = res.text.split("\n")
+    intact = [line + "\n" for line in decoded[:-1] if line + "\n" in lines]
+    # every dropout destroys at most the two lines it touches
+    assert len(intact) >= len(decoded) - 1 - 2 * len(drop_at)
+    assert len(intact) > 200
