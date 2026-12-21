@@ -12,6 +12,7 @@ jobs:
   test:
     name: Run tests & display coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pull-requests: write
       contents: write
@@ -20,9 +21,6 @@ jobs:
         with:
           persist-credentials: true
 
-      - name: Install apt-dependencies 🔧
-        run: sudo apt install build-essential
-
       - name: Install uv 🔧 & set up Python 🐍
         uses: astral-sh/setup-uv@v7
         with:
@@ -30,12 +28,9 @@ jobs:
           enable-cache: true
           activate-environment: true
 
-      - name: Install core-package 🧱
-        run: uv pip install .[all]
-        working-directory: "./shepherd_core"
-      - name: Install data-package 🧱
-        run: uv pip install .[test]
-        working-directory: "./shepherd_data" # needed for core-pytest
+      - name: Install core- & data-package 🧱
+        # data-package is needed for core-pytest
+        run: uv pip install "./shepherd_core[all]" "./shepherd_data[test]"
 
       - name: Test Coverage
         run: coverage run -m pytest
