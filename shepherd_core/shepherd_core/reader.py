@@ -186,10 +186,10 @@ class Reader:
             else 0
         )
         # above's typecasting prevents overflow in u64-format
-        if (self.samples_n > 0) and (duration_raw > 0):
+        if (self.samples_n > 1) and (duration_raw > 0):
             # this assumes iso-chronous sampling, TODO: not the best choice?
             duration_s = self._cal.time.raw_to_si(duration_raw)
-            self.sample_interval_s = duration_s / self.samples_n
+            self.sample_interval_s = duration_s / (self.samples_n - 1)
             self.sample_interval_ns = round(10**9 * self.sample_interval_s)
             self.samplerate_sps = max(round((self.samples_n - 1) / duration_s), 1)
         self.runtime_s = round(self.samples_n / self.samplerate_sps, 1)
@@ -522,7 +522,7 @@ class Reader:
             return np.dot(
                 self._cal.voltage.raw_to_si(self.ds_voltage[idx_start:idx_stop]),
                 self._cal.current.raw_to_si(self.ds_current[idx_start:idx_stop]),
-            )
+            )  # `*interval` part is added later
 
         energy_Ws = [_calc_energy(i) for i in job_iter]
         energy_Ws = float(sum(energy_Ws)) * self.sample_interval_s
