@@ -74,7 +74,7 @@ class Reader(CoreReader):
                 key: h5_group[key].attrs.get("gain", 1.0) for key in datasets[1:]
             }
             offsets: dict[str, float] = {
-                key: h5_group[key].attrs.get("offset", 1.0) for key in datasets[1:]
+                key: h5_group[key].attrs.get("offset", 0.0) for key in datasets[1:]
             }
             for idx, time_ns in enumerate(h5_group["time"][:]):
                 timestamp = datetime.fromtimestamp(time_ns * ts_gain, tz=local_tz())
@@ -221,8 +221,12 @@ class Reader(CoreReader):
         dest_len = math.floor(data_len / ds_factor)
         if data_dst is None:
             data_dst = np.empty((dest_len,))
-        elif isinstance(data_dst, (h5py.Dataset, np.ndarray)):
+        elif isinstance(data_dst, h5py.Dataset):
             data_dst.resize((dest_len,))
+        elif isinstance(data_dst, np.ndarray):
+            data_dst = np.resize(data_dst, (dest_len,))
+
+        data_src = np.copy(data_src)
 
         # 8th order butterworth filter for downsampling
         # note: cheby1 does not work well for static outputs
@@ -236,6 +240,7 @@ class Reader(CoreReader):
         )
         # filter state - needed for sliced calculation
         f_state = np.zeros((len(filter_), 2))
+
         # prime the state to avoid starting from 0
         if not is_time and ds_factor > 1:
             slice_ds = data_src[start_n : start_n + self.CHUNK_SAMPLES_N]
@@ -263,10 +268,11 @@ class Reader(CoreReader):
             # wanted: [_iter * chunk_size_out : (_iter + 1) * chunk_size_out]
             # this prevents future parallel processing!
             output_pos += slice_len
-        if isinstance(data_dst, np.ndarray):
-            data_dst.resize((output_pos,), refcheck=False)
-        else:
+        if isinstance(data_dst, h5py.Dataset):
             data_dst.resize((output_pos,))
+        else:  # np.ndarray
+            data_dst = np.resize(data_dst, (output_pos,))
+
         return data_dst
 
     def cut_and_downsample_to_file(

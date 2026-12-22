@@ -22,6 +22,7 @@ from shepherd_core.data_models.testbed.mcu import ProgrammerProtocol
 from shepherd_core.data_models.testbed.target import MCUPort
 from shepherd_core.data_models.testbed.testbed import Testbed
 
+from .helper_paths import path_is_contained
 from .helper_paths import path_posix
 
 
@@ -81,6 +82,4 @@ class ProgrammingTask(ShpModel):
 
     def is_contained(self, paths: Iterable[PurePosixPath]) -> bool:
         """Limit paths to allowed directories."""
-        firmware_pure = PurePosixPath(self.firmware_file.as_posix())
-        # ⤷ python<=3.10 needs .as_posix(), otherwise it adds '//'
-        return any(firmware_pure.is_relative_to(path) for path in paths)
+        return path_is_contained(self.firmware_file, paths)

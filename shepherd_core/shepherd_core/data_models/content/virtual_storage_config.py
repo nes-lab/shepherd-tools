@@ -141,7 +141,8 @@ class VirtualStorageConfig(ContentModel, title="Config for the virtual energy st
             # y10 = 2863.3, y20 = 232.66 # unused
             p_rce=0.9248,
             kdash=0.0008,
-            R_leak_Ohm=55.9e6 / q_mAh,  # from wiki ~ 5 % discharge/month
+            R_leak_Ohm=55.9e6 / q_mAh,
+            # ⤷ from wiki ~ 5 % discharge/month -> probably too weak for PRU
             # content-fields below
             name="_".join(name_lmnts),
             description=description,
@@ -192,6 +193,7 @@ class VirtualStorageConfig(ContentModel, title="Config for the virtual energy st
             kdash=0.0034,
             R_leak_Ohm=174e6 / q_mAh,
             # ⤷ from datasheet - 3-20 % discharge/month for 1.2 Ah, here 5%
+            #       -> probably too weak for PRU
             # content-fields below
             name="_".join(name_lmnts),
             description=description,
@@ -284,12 +286,12 @@ class VirtualStorageConfig(ContentModel, title="Config for the virtual energy st
         self,
         duration: timedelta,
         SoC_final: Annotated[float, Ge(0), Le(1)],
-        SoC_0: Annotated[float, Ge(0), Le(1)] = 1.0,
+        SoC_t0: Annotated[float, Ge(0), Le(1)] = 1.0,
     ) -> float:
         # based on capacitor discharge: U(t) = U0 * e ^ (-t/RC)
         # Example: 50mAh; SoC from 100 % to 85 % over 30 days => ~1.8 MOhm
-        U0 = self.calc_V_OC(SoC_0)
-        Ut = self.calc_V_OC(SoC_final)
+        U0 = self.calc_V_OC(SoC_t0)
+        Ut = max(1e-3, self.calc_V_OC(SoC_final))
         return duration.total_seconds() * U0 / (self.q_As * math.log(U0 / Ut))
 
     @validate_call
@@ -297,12 +299,12 @@ class VirtualStorageConfig(ContentModel, title="Config for the virtual energy st
         self,
         duration: timedelta,
         SoC_final: Annotated[float, Ge(0), Le(1)],
-        SoC_0: Annotated[float, Ge(0), Le(1)] = 1.0,
+        SoC_t0: Annotated[float, Ge(0), Le(1)] = 1.0,
     ) -> float:
-        U0 = self.calc_V_OC(SoC_0)
-        U1 = self.calc_V_OC(SoC_final)
-        current_A = (SoC_0 - SoC_final) * self.q_As / duration.total_seconds()
-        return (U0 + U1) / 2 / current_A
+        U0 = self.calc_V_OC(SoC_t0)
+        Ut = self.calc_V_OC(SoC_final)
+        current_A = (SoC_t0 - SoC_final) * self.q_As / duration.total_seconds()
+        return (U0 + Ut) / 2 / current_A
 
     def calc_V_OC(self, SoC: float) -> float:
         return (

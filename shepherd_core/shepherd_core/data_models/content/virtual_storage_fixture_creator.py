@@ -4,11 +4,14 @@ import sys
 from pathlib import Path
 
 import ryaml
-from virtual_storage_config import VirtualStorageConfig
 
 from shepherd_core.data_models.base.timezone import local_now
 from shepherd_core.data_models.base.wrapper import Wrapper
+from shepherd_core.data_models.content.virtual_storage_config import VirtualStorageConfig
+from shepherd_core.data_models.content.virtual_storage_config_pru import StoragePRUConfig
 from shepherd_core.logger import log
+
+debug_pru = True
 
 dsc_ideal = "Model of an ideal Capacitor (true to spec, no losses)"
 dsc_tantal = "Tantal-Capacitor similar to ideal Model, but with R_leak & R_series"
@@ -249,9 +252,33 @@ if __name__ == "__main__":
         file_path = path_db / f"virtual_storage_fixture_{name}.yaml"
         if file_path.exists():
             log.warning("File %s already exists! -> will skip", file_path.name)
+            continue
         models_wrap = []
         for model in fixture:
             model_dict = model.model_dump()
+            # exclude_unset=True, exclude_defaults=True, include={"id",})
+            model_wrap = Wrapper(
+                datatype=type(model).__name__,
+                created=local_now(),
+                comment=f"created by script '{Path(__file__).name}'",
+                parameters=model_dict,
+            ).model_dump(mode="json", exclude_unset=True, exclude_defaults=True)
+            models_wrap.append(model_wrap)
+
+        with file_path.open("w", encoding="utf-8") as fp:
+            ryaml.dump(fp, models_wrap)
+
+    if not debug_pru:
+        sys.exit(0)
+
+    for name, fixture in fixtures.items():
+        file_path = path_db / f"virtual_storage_fixture_{name}_pru.yaml"
+        if file_path.exists():
+            log.warning("File %s already exists! -> will skip", file_path.name)
+            continue
+        models_wrap = []
+        for model in fixture:
+            model_dict = StoragePRUConfig.from_vstorage(data=model).model_dump()
             # exclude_unset=True, exclude_defaults=True, include={"id",})
             model_wrap = Wrapper(
                 datatype=type(model).__name__,

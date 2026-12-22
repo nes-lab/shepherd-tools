@@ -4,6 +4,7 @@ import hashlib
 import pickle  # ruff: ignore[suspicious-pickle-import]
 from collections.abc import Generator
 from pathlib import Path
+from pathlib import PurePath
 from typing import Any
 from typing import Self
 from typing import final
@@ -30,22 +31,21 @@ def raise_for_extra_fields() -> None:
     only_warn_extra_fields = False
 
 
-def path_to_str(old: dict) -> dict:
+def path_to_str(old: Any) -> Any:
     r"""Allow platform-independent pickling of ShpModel.
 
     Helper Fn
     Posix-Paths (/xyz/abc) in WindowsPath gets converted to \\xyz\\abc when exported
     intended usage: pickle.dump(path_to_str(model.model_dump()))
+    Works recursively on dicts, lists, tuples & sets.
     """
-    new: dict = {}
-    for key, value in old.items():
-        if isinstance(value, Path):
-            new[key] = value.as_posix().replace("\\", "/")
-        elif isinstance(value, dict):
-            new[key] = path_to_str(value)
-        else:
-            new[key] = value
-    return new
+    if isinstance(old, PurePath):
+        return old.as_posix().replace("\\", "/")
+    if isinstance(old, dict):
+        return {key: path_to_str(value) for key, value in old.items()}
+    if isinstance(old, (list, tuple, set, frozenset)):
+        return type(old)(path_to_str(value) for value in old)
+    return old
 
 
 class ShpModel(BaseModel):

@@ -58,9 +58,11 @@ class TestbedTasks(ShpModel):
             values = {**values, **obt.get_output_paths()}
         return values
 
-    def is_contained(self, paths: Iterable[PurePosixPath] = core_config.PATHS_ALLOWED) -> bool:
+    def is_contained(self, paths: Iterable[PurePosixPath] | None = None) -> bool:
         """Limit paths to allowed directories.
 
         This is the central checking point for the webserver.
+        Default allowlist is read at call time, so changes to core_config get respected.
         """
+        paths = core_config.PATHS_ALLOWED if paths is None else paths
         return all(obt.is_contained(paths) for obt in self.observer_tasks)

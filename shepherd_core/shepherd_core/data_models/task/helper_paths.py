@@ -4,7 +4,11 @@ On WinOS Path("\xyz") gets transformed to "/xyz", but not on linux.
 When sending an experiment via fastapi, this bug gets triggered.
 """
 
+import posixpath
+from collections.abc import Iterable
 from pathlib import Path
+from pathlib import PurePath
+from pathlib import PurePosixPath
 
 
 def path_posix(path: Path) -> Path:
@@ -13,3 +17,30 @@ def path_posix(path: Path) -> Path:
     This isn't a problem on WinOS and gets triggered when sending experiments via fastapi.
     """
     return Path(path.as_posix().replace("\\", "/"))
+
+
+def path_is_contained(path: PurePath | str, allowed_paths: Iterable[PurePath | str]) -> bool:
+    """Check that a (remote, posix) path lies inside one of the allowed directories.
+
+    Paths are evaluated for the observer (linux), so they are handled as posix-strings:
+    - backslashes get converted (see path_posix())
+    - relative paths and paths containing '..' get rejected (no traversal out of the allowlist)
+    - '.' and duplicate slashes get normalized
+    Symlinks can not be resolved here, as the path lives on another machine.
+    """
+    raw = (path.as_posix() if isinstance(path, PurePath) else str(path)).replace("\\", "/")
+    # ⤷ python<=3.10 needs .as_posix(), otherwise it adds '//'
+    pure = PurePosixPath(raw)
+    if not pure.is_absolute() or ".." in pure.parts:
+        return False
+    norm = PurePosixPath(posixpath.normpath(raw))
+    for allowed_path in allowed_paths:
+        allowed_raw = (
+            allowed_path.as_posix() if isinstance(allowed_path, PurePath) else str(allowed_path)
+        ).replace("\\", "/")
+        allowed_pure = PurePosixPath(allowed_raw)
+        if not allowed_pure.is_absolute() or ".." in allowed_pure.parts:
+            continue  # misconfigured allowlist-entry
+        if norm.is_relative_to(PurePosixPath(posixpath.normpath(allowed_raw))):
+            return True
+    return False

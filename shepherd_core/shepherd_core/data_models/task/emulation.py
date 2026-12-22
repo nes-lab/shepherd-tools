@@ -33,6 +33,7 @@ from shepherd_core.data_models.testbed import Testbed
 from shepherd_core.data_models.testbed.cape import TargetPort
 from shepherd_core.logger import log
 
+from .helper_paths import path_is_contained
 from .helper_paths import path_posix
 
 
@@ -184,12 +185,9 @@ class EmulationTask(ShpModel):
 
         TODO: could be added to validator (with a switch)
         """
-        input_pure = PurePosixPath(self.input_path.as_posix())
-        # ⤷ python<=3.10 needs .as_posix(), otherwise it adds '//'
-        all_ok = any(input_pure.is_relative_to(path) for path in paths)
+        all_ok = path_is_contained(self.input_path, paths)
         if self.output_path is not None:
-            output_pure = PurePosixPath(self.output_path.as_posix())
-            all_ok &= any(output_pure.is_relative_to(path) for path in paths)
+            all_ok &= path_is_contained(self.output_path, paths)
         return all_ok
 
 

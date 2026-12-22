@@ -116,19 +116,19 @@ def test_vsource_vsrc_cycle() -> None:
 
     for _ in range(iterations):
         src.iterate_sampling(V_inp_uV=5 * 10**6, I_inp_nA=4 * 10**6)
-    v_out = src.iterate_sampling()
-    assert v_out > 0
+    v_out_uV = src.iterate_sampling()
+    assert v_out_uV > 100_000
 
     for _ in range(iterations):
         src.iterate_sampling(I_out_nA=40 * 10**6)
-    v_out = src.iterate_sampling()
-    assert v_out == 0
+    v_out_uV = src.iterate_sampling()
+    assert v_out_uV <= 100
     # TODO: not accurate anymore as the output does not get disconnected for this BQ
 
     for _ in range(iterations):
         src.iterate_sampling(V_inp_uV=5 * 10**6, I_inp_nA=20 * 10**6)
-    v_out = src.iterate_sampling()
-    assert v_out > 0
+    v_out_uV = src.iterate_sampling()
+    assert v_out_uV > 100_000
 
     assert src.W_out_fWs > 0.0  # -> leakage now locally in storage
     assert src.W_inp_fWs > src.W_out_fWs

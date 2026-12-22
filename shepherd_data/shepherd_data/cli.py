@@ -368,13 +368,14 @@ def downsample(
     files = path_to_flist(in_data, recurse=recurse)
     verbose_level = get_verbose_level()
     for file in files:
+        file_factor = ds_factor
         try:
             with Reader(file, verbose=verbose_level > 2) as shpr:
-                if ds_factor is None and sample_rate is not None and sample_rate >= 1:
-                    ds_factor = shpr.samplerate_sps / sample_rate
+                if file_factor is None and sample_rate is not None and sample_rate >= 1:
+                    file_factor = shpr.samplerate_sps / sample_rate
 
-                if isinstance(ds_factor, (float, int)) and ds_factor >= 1:
-                    ds_list = [ds_factor]
+                if isinstance(file_factor, (float, int)) and file_factor >= 1:
+                    ds_list = [file_factor]
                 else:
                     ds_list = [5, 25, 100, 500, 2_500, 10_000, 50_000, 250_000, 1_000_000]
 
