@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from pathlib import PurePath
 from pathlib import PurePosixPath
-
+from typing import Any
 
 def path_posix(path: Path) -> Path:
     r"""Help Linux to get from "\xyz" to "/xyz".
@@ -18,6 +18,22 @@ def path_posix(path: Path) -> Path:
     """
     return Path(path.as_posix().replace("\\", "/"))
 
+
+def path_to_str(old: Any) -> Any:
+    r"""Allow platform-independent pickling of ShpModel.
+
+    Helper Fn
+    Posix-Paths (/xyz/abc) in WindowsPath gets converted to \\xyz\\abc when exported
+    intended usage: pickle.dump(path_to_str(model.model_dump()))
+    Works recursively on dicts, lists, tuples & sets.
+    """
+    if isinstance(old, PurePath):
+        return old.as_posix().replace("\\", "/")
+    if isinstance(old, dict):
+        return {key: path_to_str(value) for key, value in old.items()}
+    if isinstance(old, (list, tuple, set, frozenset)):
+        return type(old)(path_to_str(value) for value in old)
+    return old
 
 def path_is_contained(path: PurePath | str, allowed_paths: Iterable[PurePath | str]) -> bool:
     """Check that a (remote, posix) path lies inside one of the allowed directories.
