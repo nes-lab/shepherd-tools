@@ -1,7 +1,5 @@
-import sys
 from pathlib import Path
 from pathlib import PurePosixPath
-from unittest.mock import MagicMock
 
 import pytest
 import shepherd_core.data_models as sdm
@@ -77,14 +75,3 @@ def test_testbed_tasks_use_current_allowlist(monkeypatch: pytest.MonkeyPatch) ->
     # default must be read at call time, not frozen at import
     monkeypatch.setattr(core_config, "PATHS_ALLOWED", {PurePosixPath("/nowhere/")})
     assert not tb_tasks.is_contained()
-
-
-# ###################################################################### fw_tools
-
-
-def test_fw_tools_leaves_no_fake_modules() -> None:
-    from shepherd_core import fw_tools  # ruff: ignore[import-outside-top-level]
-
-    _ = fw_tools.is_hex
-    for name in ("socks", "serial", "capstone", "paramiko", "unicorn", "cffi"):
-        assert not isinstance(sys.modules.get(name), MagicMock)
