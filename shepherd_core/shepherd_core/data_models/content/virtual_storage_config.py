@@ -141,7 +141,8 @@ class VirtualStorageConfig(ContentModel, title="Config for the virtual energy st
             # y10 = 2863.3, y20 = 232.66 # unused
             p_rce=0.9248,
             kdash=0.0008,
-            R_leak_Ohm=55.9e6 / q_mAh,  # from wiki ~ 5 % discharge/month
+            R_leak_Ohm=55.9e6 / q_mAh,
+            # ⤷ from wiki ~ 5 % discharge/month -> probably too weak for PRU
             # content-fields below
             name="_".join(name_lmnts),
             description=description,
@@ -192,6 +193,7 @@ class VirtualStorageConfig(ContentModel, title="Config for the virtual energy st
             kdash=0.0034,
             R_leak_Ohm=174e6 / q_mAh,
             # ⤷ from datasheet - 3-20 % discharge/month for 1.2 Ah, here 5%
+            #       -> probably too weak for PRU
             # content-fields below
             name="_".join(name_lmnts),
             description=description,
