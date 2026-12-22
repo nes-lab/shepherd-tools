@@ -221,7 +221,9 @@ class Reader(CoreReader):
         dest_len = math.floor(data_len / ds_factor)
         if data_dst is None:
             data_dst = np.empty((dest_len,))
-        elif isinstance(data_dst, (h5py.Dataset, np.ndarray)):
+        elif isinstance(data_dst, h5py.Dataset):
+            data_dst.resize((dest_len,))
+        elif isinstance(data_dst, np.ndarray):
             data_dst = np.resize(data_dst, (dest_len,))
 
         data_src = np.copy(data_src)
@@ -266,10 +268,11 @@ class Reader(CoreReader):
             # wanted: [_iter * chunk_size_out : (_iter + 1) * chunk_size_out]
             # this prevents future parallel processing!
             output_pos += slice_len
-        if isinstance(data_dst, np.ndarray):
-            data_dst = np.resize(data_dst, (output_pos,))
-        else:
+        if isinstance(data_dst, h5py.Dataset):
             data_dst.resize((output_pos,))
+        else:  # np.ndarray
+            data_dst = np.resize(data_dst, (output_pos,))
+
         return data_dst
 
     def cut_and_downsample_to_file(
