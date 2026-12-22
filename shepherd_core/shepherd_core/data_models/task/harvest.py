@@ -21,6 +21,8 @@ from shepherd_core.data_models.experiment import observer_features_defaults
 from shepherd_core.data_models.experiment.observer_features import PowerTracing
 from shepherd_core.data_models.experiment.observer_features import SystemLogging
 
+from .helper_paths import path_is_contained
+
 
 @final
 class HarvestTask(ShpModel):
@@ -88,6 +90,4 @@ class HarvestTask(ShpModel):
 
     def is_contained(self, paths: Iterable[PurePosixPath]) -> bool:
         """Limit paths to allowed directories."""
-        output_pure = PurePosixPath(self.output_path.as_posix())
-        # ⤷ python<=3.10 needs .as_posix(), otherwise it adds '//'
-        return any(output_pure.is_relative_to(path) for path in paths)
+        return path_is_contained(self.output_path, paths)

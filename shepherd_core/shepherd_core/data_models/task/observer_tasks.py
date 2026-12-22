@@ -17,6 +17,7 @@ from shepherd_core.data_models.testbed.testbed import Testbed
 
 from .emulation import EmulationTask
 from .firmware_mod import FirmwareModTask
+from .helper_paths import path_is_contained
 from .helper_paths import path_posix
 from .programming import ProgrammingTask
 
@@ -91,9 +92,7 @@ class ObserverTasks(ShpModel):
 
     def is_contained(self, paths: Iterable[PurePosixPath]) -> bool:
         """Limit paths to allowed directories."""
-        root_pure = PurePosixPath(self.root_path.as_posix())
-        # ⤷ python<=3.10 needs .as_posix(), otherwise it adds '//'
-        all_ok = any(root_pure.is_relative_to(path) for path in paths)
+        all_ok = path_is_contained(self.root_path, paths)
         all_ok &= self.fw1_mod is None or self.fw1_mod.is_contained(paths)
         all_ok &= self.fw2_mod is None or self.fw2_mod.is_contained(paths)
         all_ok &= self.fw1_prog is None or self.fw1_prog.is_contained(paths)
