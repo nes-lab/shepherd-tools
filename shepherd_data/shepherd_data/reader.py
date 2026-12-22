@@ -222,7 +222,7 @@ class Reader(CoreReader):
         if data_dst is None:
             data_dst = np.empty((dest_len,))
         elif isinstance(data_dst, (h5py.Dataset, np.ndarray)):
-            data_dst.resize((dest_len,))
+            data_dst = np.resize(data_dst, (dest_len,))
 
         # 8th order butterworth filter for downsampling
         # note: cheby1 does not work well for static outputs
@@ -238,7 +238,7 @@ class Reader(CoreReader):
         f_state = np.zeros((len(filter_), 2))
         # prime the state to avoid starting from 0
         if not is_time and ds_factor > 1:
-            slice_ds = data_src[start_n : start_n + self.CHUNK_SAMPLES_N]
+            slice_ds = data_src[start_n : start_n + self.CHUNK_SAMPLES_N].copy()
             slice_ds[:] = slice_ds[:].mean()
             slice_ds, f_state = signal.sosfilt(filter_, slice_ds, zi=f_state)
 
@@ -253,7 +253,7 @@ class Reader(CoreReader):
         ):
             slice_ds = data_src[
                 start_n + iter_ * chunk_size_inp : start_n + (iter_ + 1) * chunk_size_inp
-            ]
+            ].copy()
             if not is_time and ds_factor > 1:
                 slice_ds, f_state = signal.sosfilt(filter_, slice_ds, zi=f_state)
             slice_ds = slice_ds[::ds_factor]
@@ -264,7 +264,7 @@ class Reader(CoreReader):
             # this prevents future parallel processing!
             output_pos += slice_len
         if isinstance(data_dst, np.ndarray):
-            data_dst.resize((output_pos,), refcheck=False)
+            data_dst = np.resize(data_dst, (output_pos,))
         else:
             data_dst.resize((output_pos,))
         return data_dst
