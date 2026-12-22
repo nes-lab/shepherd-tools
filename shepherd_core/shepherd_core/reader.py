@@ -516,12 +516,9 @@ class Reader:
 
         def _calc_energy(idx_start: int) -> float:
             idx_stop = min(idx_start + self.max_elements, self.samples_n)
-            return (
-                np.dot(
-                    self._cal.voltage.raw_to_si(self.ds_voltage[idx_start:idx_stop]),
-                    self._cal.current.raw_to_si(self.ds_current[idx_start:idx_stop]),
-                )
-                * self.sample_interval_s
+            return np.dot(
+                self._cal.voltage.raw_to_si(self.ds_voltage[idx_start:idx_stop]),
+                self._cal.current.raw_to_si(self.ds_current[idx_start:idx_stop]),
             )
 
         energy_Ws = [_calc_energy(i) for i in job_iter]
