@@ -596,9 +596,9 @@ class Reader:
         )
 
         def calc_timediffs(idx_start: int) -> list:
-            ds_time = self.ds_time[
-                idx_start : (idx_start + self.max_elements) : self.CHUNK_SAMPLES_N
-            ].astype(np.int64)
+            # ds_end adds a small overlap to avoid blind spots
+            ds_end = min(self.samples_n, idx_start + self.max_elements + self.CHUNK_SAMPLES_N)
+            ds_time = self.ds_time[idx_start : ds_end : self.CHUNK_SAMPLES_N].astype(np.int64)
             diffs_np = np.unique(np.diff(ds_time), return_counts=False)
             return list(np.array(diffs_np))
 
