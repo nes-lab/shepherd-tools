@@ -21,7 +21,7 @@ jobs:
           - os: windows-latest
             python-version: "3.11"   # oldest, where Windows problems usually show up
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 5
 
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.os }}-${{ matrix.python-version }}-data
