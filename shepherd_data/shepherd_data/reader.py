@@ -224,6 +224,8 @@ class Reader(CoreReader):
         elif isinstance(data_dst, (h5py.Dataset, np.ndarray)):
             data_dst = np.resize(data_dst, (dest_len,))
 
+        data_src = np.copy(data_src)
+
         # 8th order butterworth filter for downsampling
         # note: cheby1 does not work well for static outputs
         # (2.8V can become 2.0V for constant buck-converters)
@@ -236,9 +238,10 @@ class Reader(CoreReader):
         )
         # filter state - needed for sliced calculation
         f_state = np.zeros((len(filter_), 2))
+
         # prime the state to avoid starting from 0
         if not is_time and ds_factor > 1:
-            slice_ds = data_src[start_n : start_n + self.CHUNK_SAMPLES_N].copy()
+            slice_ds = data_src[start_n : start_n + self.CHUNK_SAMPLES_N]
             slice_ds[:] = slice_ds[:].mean()
             slice_ds, f_state = signal.sosfilt(filter_, slice_ds, zi=f_state)
 
@@ -253,7 +256,7 @@ class Reader(CoreReader):
         ):
             slice_ds = data_src[
                 start_n + iter_ * chunk_size_inp : start_n + (iter_ + 1) * chunk_size_inp
-            ].copy()
+            ]
             if not is_time and ds_factor > 1:
                 slice_ds, f_state = signal.sosfilt(filter_, slice_ds, zi=f_state)
             slice_ds = slice_ds[::ds_factor]
