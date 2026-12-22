@@ -1,11 +1,29 @@
 import subprocess
 import sys
 from collections.abc import Iterable
+from collections.abc import Iterator
 from pathlib import Path
 
 import numpy as np
 import pytest
+from shepherd_core.config import CoreConfig
+from shepherd_core.config import core_config
 from shepherd_core.writer import Writer
+
+
+@pytest.fixture(autouse=True)  # ruff: ignore[pytest-fixture-autouse] -> must apply to all tests
+def _fresh_core_config() -> Iterator[None]:
+    """Start every test with the default config and undo its changes afterwards.
+
+    core_config is a module-level singleton, so a test (or TestbedClient) that sets
+    e.g. testbed_name would otherwise leak into every later test of the same worker.
+    """
+    default = CoreConfig()
+    for name in CoreConfig.model_fields:
+        setattr(core_config, name, getattr(default, name))
+    yield
+    for name in CoreConfig.model_fields:
+        setattr(core_config, name, getattr(default, name))
 
 
 def generate_h5_file(file_path: Path, file_name: str = "harvest_example.h5") -> Path:
