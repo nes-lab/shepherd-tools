@@ -17,6 +17,7 @@
 - speed up unittest by using parallel processing
 - add workaround for known Windows Tcl/matplotlib bug
 - speed up GH-workflows
+- lots of various small bugfixes regarding wrong results
 
 ### Extended EEnvs
 
