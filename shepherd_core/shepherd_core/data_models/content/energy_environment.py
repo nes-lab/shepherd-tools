@@ -42,6 +42,7 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from copy import deepcopy
 from pathlib import Path
+from pathlib import PurePosixPath
 from typing import Annotated
 from typing import Any
 from typing import Self
@@ -71,7 +72,8 @@ from .enum_datatypes import EnergyDType
 class EnergyProfile(ShpModel):
     """Metadata representation of scalar energy-recording."""
 
-    data_path: Path
+    data_path: Path | PurePosixPath
+    """ ⤷ TODO: PurePosixPath is an experiment - bring it to other content as well"""
     data_type: EnergyDType
     data_2_copy: bool = True
     """ ⤷ signals that file has to be copied to testbed"""

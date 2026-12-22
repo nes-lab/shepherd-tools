@@ -11,6 +11,7 @@ from pathlib import PurePath
 from pathlib import PurePosixPath
 from typing import Any
 
+
 def path_posix(path: Path) -> Path:
     r"""Help Linux to get from "\xyz" to "/xyz".
 
@@ -34,6 +35,7 @@ def path_to_str(old: Any) -> Any:
     if isinstance(old, (list, tuple, set, frozenset)):
         return type(old)(path_to_str(value) for value in old)
     return old
+
 
 def path_is_contained(path: PurePath | str, allowed_paths: Iterable[PurePath | str]) -> bool:
     """Check that a (remote, posix) path lies inside one of the allowed directories.
