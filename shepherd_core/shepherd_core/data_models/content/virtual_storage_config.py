@@ -286,11 +286,11 @@ class VirtualStorageConfig(ContentModel, title="Config for the virtual energy st
         self,
         duration: timedelta,
         SoC_final: Annotated[float, Ge(0), Le(1)],
-        SoC_0: Annotated[float, Ge(0), Le(1)] = 1.0,
+        SoC_t0: Annotated[float, Ge(0), Le(1)] = 1.0,
     ) -> float:
         # based on capacitor discharge: U(t) = U0 * e ^ (-t/RC)
         # Example: 50mAh; SoC from 100 % to 85 % over 30 days => ~1.8 MOhm
-        U0 = self.calc_V_OC(SoC_0)
+        U0 = self.calc_V_OC(SoC_t0)
         Ut = self.calc_V_OC(SoC_final)
         return duration.total_seconds() * U0 / (self.q_As * math.log(U0 / Ut))
 
@@ -299,11 +299,11 @@ class VirtualStorageConfig(ContentModel, title="Config for the virtual energy st
         self,
         duration: timedelta,
         SoC_final: Annotated[float, Ge(0), Le(1)],
-        SoC_0: Annotated[float, Ge(0), Le(1)] = 1.0,
+        SoC_t0: Annotated[float, Ge(0), Le(1)] = 1.0,
     ) -> float:
-        U0 = self.calc_V_OC(SoC_0)
+        U0 = self.calc_V_OC(SoC_t0)
         U1 = self.calc_V_OC(SoC_final)
-        current_A = (SoC_0 - SoC_final) * self.q_As / duration.total_seconds()
+        current_A = (SoC_t0 - SoC_final) * self.q_As / duration.total_seconds()
         return (U0 + U1) / 2 / current_A
 
     def calc_V_OC(self, SoC: float) -> float:

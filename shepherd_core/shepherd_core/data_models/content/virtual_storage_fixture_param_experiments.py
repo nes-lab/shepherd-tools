@@ -27,11 +27,11 @@ def experiment_self_discharge_lead_acid() -> None:
     SoC_final = 0.95
     duration = timedelta(weeks=4)
     R_leak1 = VirtualStorageConfig.lead_acid(q_mAh=1).calc_R_leak_battery(
-        duration, SoC_0=SoC_init, SoC_final=SoC_final
+        duration, SoC_t0=SoC_init, SoC_final=SoC_final
     )
     R_leak2 = (
         VirtualStorageConfig.lead_acid(q_mAh=10).calc_R_leak_battery(
-            duration, SoC_0=SoC_init, SoC_final=SoC_final
+            duration, SoC_t0=SoC_init, SoC_final=SoC_final
         )
         * 10
     )
@@ -65,11 +65,11 @@ def experiment_self_discharge_lipo() -> None:
     SoC_final = 0.95
     duration = timedelta(weeks=4)
     R_leak1 = VirtualStorageConfig.lipo(q_mAh=1).calc_R_leak_battery(
-        duration, SoC_0=SoC_init, SoC_final=SoC_final
+        duration, SoC_t0=SoC_init, SoC_final=SoC_final
     )
     R_leak2 = (
         VirtualStorageConfig.lipo(q_mAh=10).calc_R_leak_battery(
-            duration, SoC_0=SoC_init, SoC_final=SoC_final
+            duration, SoC_t0=SoC_init, SoC_final=SoC_final
         )
         * 10
     )
