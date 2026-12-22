@@ -291,7 +291,10 @@ class Reader:
         return ""
 
     def get_config(self) -> dict:
+        if "config" in self.h5file.attrs:
+            return ryaml.loads(self.h5file.attrs["config"])
         if "config" in self.h5file["data"].attrs:
+            # deprecated position
             return ryaml.loads(self.h5file["data"].attrs["config"])
         return {}
 
