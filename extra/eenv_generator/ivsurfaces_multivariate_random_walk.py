@@ -10,6 +10,7 @@ from collections.abc import Callable
 from multiprocessing import Pool
 from multiprocessing import cpu_count
 from pathlib import Path
+from pathlib import PurePosixPath
 from typing import Any
 from typing import Self
 
@@ -377,7 +378,7 @@ def create_meta_data(params: Params = params_default) -> None:
         epro = EnergyProfile.derive_from_file(file_path)
         data_update = {
             # pretend data is available on server already (will be copied)
-            "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
+            "data_path": PurePosixPath("/var/shepherd/content/eenv/nes_lab/")
             / file_path.relative_to(params.root_path),
             "data_2_copy": False,
         }
@@ -402,7 +403,7 @@ def create_meta_data(params: Params = params_default) -> None:
     ).model_dump(mode="json", exclude_unset=True, exclude_defaults=True)
     wraps.append(eenv_wrap)
 
-    with (folder_path / f"_metadata_eenvs_{params.dir_name}.yaml").open(
+    with (params.root_path / f"_metadata_eenvs_{params.dir_name}.yaml").open(
         "w", encoding="utf-8"
     ) as fp:
         ryaml.dump(fp, wraps)

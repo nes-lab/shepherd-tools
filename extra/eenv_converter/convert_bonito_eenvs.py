@@ -5,6 +5,7 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
+from pathlib import PurePosixPath
 from typing import Any
 
 import ryaml
@@ -217,7 +218,7 @@ def get_worker_configs(
 
         files = input_dir.glob(str(params["node_glob"]))
 
-        output_dir = path_dir / "bonito" / new_name
+        output_dir = path_dir / new_name
         output_dir.mkdir(parents=True, exist_ok=True)
 
         for i, input_file in enumerate(files):
@@ -245,14 +246,14 @@ def create_meta_data(path_dir: Path = root_storage_default) -> None:
     """
     wraps = []
     for new_name, params in DATASETS.items():
-        storage_dir = path_dir / "bonito" / new_name
+        storage_dir = path_dir / new_name
         log.info("Processing %s", storage_dir)
         eprofiles: list[EnergyProfile] = []
         for file_path in storage_dir.glob("*.h5"):
             eprofile = EnergyProfile.derive_from_file(file_path)
             data_update = {
                 # pretend data is available on server already (will be copied)
-                "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
+                "data_path": PurePosixPath("/var/shepherd/content/eenv/nes_lab/")
                 / file_path.relative_to(path_dir),
                 "data_2_copy": False,
             }
@@ -284,7 +285,7 @@ def create_meta_data(path_dir: Path = root_storage_default) -> None:
             ).model_dump(mode="json", exclude_unset=True, exclude_defaults=True)
         )
 
-    with (path_dir / "bonito/_metadata_eenvs_bonito.yaml").open("w", encoding="utf-8") as fp:
+    with (path_dir / "_metadata_eenvs_bonito.yaml").open("w", encoding="utf-8") as fp:
         ryaml.dump(fp, wraps)
 
 
