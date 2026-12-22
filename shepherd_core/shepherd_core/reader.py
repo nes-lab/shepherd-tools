@@ -15,7 +15,6 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Self
-from typing import final
 
 import h5py
 import numpy as np
@@ -47,7 +46,7 @@ class Reader:
 
     """
 
-    CHUNK_SAMPLES_N: final[int] = 10_000
+    CHUNK_SAMPLES_N: int = 10_000
 
     MODE_TO_DTYPE: Mapping[str, Sequence[EnergyDType]] = MappingProxyType(
         {
@@ -59,6 +58,7 @@ class Reader:
             "emulator": (EnergyDType.ivsample,),
         }
     )
+    VERBOSE_EXTRA: bool = False
 
     @validate_call
     def __init__(
@@ -106,9 +106,7 @@ class Reader:
                 msg = f"Unable to open HDF5-File '{self.file_path.name}'"
                 raise TypeError(msg) from xcp
 
-            if self.is_valid():
-                self._logger.debug("File is available now")
-            else:
+            if not self.is_valid():
                 self._logger.error(
                     "[FileValidation] File is faulty! "
                     "Will try to open but there might be dragons, for '%s'",
@@ -123,6 +121,8 @@ class Reader:
         self.ds_voltage: h5py.Dataset = self.h5file["data"]["voltage"]
         self.ds_current: h5py.Dataset = self.h5file["data"]["current"]
 
+        self.energy_Ws: float | None = None
+
         # retrieve cal-data
         if not hasattr(self, "_cal"):
             cal_dict = CalibrationSeries().model_dump()
@@ -135,20 +135,21 @@ class Reader:
 
         self._refresh_file_stats()
 
-        if file_path is not None:
-            # file opened by this reader
+        if self._reader_opened:  # file opened by this reader
             self._logger.debug(
                 "Reading data from '%s'\n"
                 "\t- runtime %.1f s\n"
                 "\t- mode = %s\n"
-                "\t- window_size = %d\n"
-                "\t- size = %.3f MiB\n"
+                "\t- window-size = %d\n"
+                "\t- size = %.3f MiB, %s %s\n"
                 "\t- rate = %.0f KiB/s",
                 self.file_path.name,
                 self.runtime_s,
                 self.get_mode(),
                 self.get_window_samples(),
                 self.file_size / 2**20,
+                self.ds_voltage.compression,
+                self.ds_voltage.compression_opts,
                 self.data_rate / 2**10,
             )
 
@@ -227,7 +228,8 @@ class Reader:
             n_samples_per_chunk = self.CHUNK_SAMPLES_N
         end_max = int(self.samples_n // n_samples_per_chunk)
         end_n = end_max if end_n is None else min(end_n, end_max)
-        self._logger.debug("Reading chunk %d to %d from source-file", start_n, end_n)
+        if self.VERBOSE_EXTRA:
+            self._logger.debug("Reading chunk %d to %d from source-file", start_n, end_n)
         raw_ = is_raw
         wts_ = not omit_timestamps
 
@@ -498,6 +500,9 @@ class Reader:
 
         :return: sampled energy in Ws (watt-seconds)
         """
+        if self.energy_Ws is not None:
+            return self.energy_Ws  # mnemonic fast-lane
+
         iterations = math.ceil(self.samples_n / self.max_elements)
         job_iter = trange(
             0,
@@ -506,16 +511,23 @@ class Reader:
             desc="energy",
             leave=False,
             disable=iterations < 8,
+            mininterval=1,
         )
 
         def _calc_energy(idx_start: int) -> float:
             idx_stop = min(idx_start + self.max_elements, self.samples_n)
-            vol_v = self._cal.voltage.raw_to_si(self.ds_voltage[idx_start:idx_stop])
-            cur_a = self._cal.current.raw_to_si(self.ds_current[idx_start:idx_stop])
-            return (vol_v[:] * cur_a[:]).sum() * self.sample_interval_s
+            return (
+                np.dot(
+                    self._cal.voltage.raw_to_si(self.ds_voltage[idx_start:idx_stop]),
+                    self._cal.current.raw_to_si(self.ds_current[idx_start:idx_stop]),
+                )
+                * self.sample_interval_s
+            )
 
-        energy_ws = [_calc_energy(i) for i in job_iter]
-        return float(sum(energy_ws))
+        energy_Ws = [_calc_energy(i) for i in job_iter]
+        energy_Ws = float(sum(energy_Ws)) * self.sample_interval_s
+        self.energy_Ws = energy_Ws
+        return energy_Ws
 
     def _dset_statistics(
         self, dset: h5py.Dataset, cal: CalibrationPair | None = None
@@ -541,6 +553,7 @@ class Reader:
             desc=f"{dset.name}-stats",
             leave=False,
             disable=iterations < 8,
+            mininterval=1,
         )
 
         def _calc_statistics(data: np.ndarray) -> list:
@@ -579,13 +592,14 @@ class Reader:
             desc="timediff",
             leave=False,
             disable=iterations < 8,
+            mininterval=1,
         )
 
         def calc_timediffs(idx_start: int) -> list:
             ds_time = self.ds_time[
                 idx_start : (idx_start + self.max_elements) : self.CHUNK_SAMPLES_N
             ].astype(np.int64)
-            diffs_np = np.unique(ds_time[1:] - ds_time[0:-1], return_counts=False)
+            diffs_np = np.unique(np.diff(ds_time), return_counts=False)
             return list(np.array(diffs_np))
 
         diffs_ll = [calc_timediffs(i) for i in job_iter]
@@ -601,9 +615,13 @@ class Reader:
 
         Unexpected time-jumps hint at a corrupted file or faulty measurement.
 
+        TODO: iterate through all groups and find timestamp-datasets & check them
+
         :return: True if OK
         """
         diffs = self._data_timediffs()
+        if len(diffs) == 0:
+            return True  # no recording
         if len(diffs) > 1:
             self._logger.warning(
                 "Time-jumps detected -> expected equal steps, but got: %s s", diffs
@@ -806,38 +824,34 @@ class Reader:
     ) -> None:
         from .decoder_waveform import Uart  # ruff: ignore[import-outside-top-level]
 
-        gpio_wf = gpio_wf.astype(float)
-        gpio_wf[:, 0] = gpio_wf[:, 0] / 1e9  # ruff: ignore[non-augmented-assignment]
-        content = None
+        result = None
         try:
-            content = Uart(gpio_wf).get_lines()
+            result = Uart(gpio_wf).decode()
+            result.print_statistic(gpio_name)
+            result.validate()
         except (TypeError, ValueError) as xpt:
             self._logger.warning("\t-> %s", xpt)
         # with suppress(TypeError), suppress(ValueError):
 
-        if content is None:
+        if result is None:
             return
+        content = result.get_lines()
 
         path_log = self.file_path.with_suffix(f".uart.{gpio_name}.log")
         if path_log.exists():
             self._logger.info("File already exists, will skip '%s'", path_log.name)
             return
 
-        if add_timestamps:
-            with path_log.open("w", encoding="utf-8") as log_file:
-                for line in content:
-                    with suppress(TypeError):
-                        if add_timestamps:
-                            timestamp = datetime.fromtimestamp(float(line[0]), tz=local_tz())
-                            log_file.write(timestamp.strftime("%Y-%m-%d %H:%M:%S.%f") + ":\t")
-                        log_file.write(str(str.encode(line[1])))
-                        # TODO: does this produce "\tb'abc'"?
-                        log_file.write("\n")
-        else:
-            with path_log.open("wb") as log_file:
-                for line in content:
-                    with suppress(TypeError):
-                        log_file.write(str.encode(line[1]))
+        with path_log.open("wb") as log_file:
+            for line in content:
+                with suppress(TypeError):
+                    if add_timestamps:
+                        timestamp = datetime.fromtimestamp(float(line[0]) * 1e-9, tz=local_tz())
+                        log_file.write(
+                            str.encode(timestamp.strftime("%Y-%m-%d %H:%M:%S.%f") + ":\t")
+                        )
+                    log_file.write(str.encode(line[1]))
+                    # TODO: does this produce "\tb'abc'"?
 
     @deprecated("use .waveform_to_uart_log() instead")
     def gpio_to_uart(self) -> np.ndarray | None:
@@ -852,11 +866,9 @@ class Reader:
         if write_to_file:
             self.waveform_to_csv(pin_name, pin_wf)
 
-        gpio_wf = pin_wf.astype(float)
-        gpio_wf[:, 0] = gpio_wf[:, 0] / 1e9  # ruff: ignore[non-augmented-assignment]
-
         try:
-            return Uart(gpio_wf).get_lines()
+            content = Uart(pin_wf).decode().get_lines()
+            return np.concatenate(content).reshape((len(content), 2))
         except TypeError:
             self._logger.error("TypeError: Extracting UART from GPIO failed - will skip file.")
             return None

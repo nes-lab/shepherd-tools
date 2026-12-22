@@ -311,8 +311,8 @@
     name: sheep23
     ip: 192.168.165.223
     mac: 18:62:E4:E3:B0:9D
-    room: II58A
-    eth_port: I20 # TODO: not in our network
+    room: II58
+    eth_port: I22
     description: lower mid on east wall
     comment:
     cape:

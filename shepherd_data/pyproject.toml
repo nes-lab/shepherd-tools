@@ -10,7 +10,7 @@ maintainers = [
     {name = "Ingmar Splitt", email = "ingmar.splitt@tu-dresden.de"},
 ]
 
-version = "2026.11.2"
+version = "2026.12.1"
 
 license = "MIT"
 license-files = ["LICENSE"] # can't be in parent dir
@@ -37,7 +37,7 @@ dependencies = [
     "numpy",
     "pandas>=2.0.0",  # full-version, v2 is OK
     "scipy",   # full-version
-    "shepherd-core[inventory]==2026.11.2",  # libs are strongly coupled
+    "shepherd-core[inventory]==2026.12.1",  # libs are strongly coupled
     "tqdm",    # full-version
 ]
 
@@ -54,7 +54,9 @@ dev = [
 test = [
     "shepherd-core[test]",
     "pytest",
+    "pytest-xdist",
     "pytest-click",
+    "pytest-dependency",
     "coverage",
 ]
 all = ["shepherd-data[elf,dev,test]"]
@@ -91,7 +93,7 @@ shepherd_data = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "-vvv --stepwise" # opts: verbose result for each tests
+addopts = "-vvv -n auto" # opts: verbose result for each tests
 # TODO: add something like "--cov --cov-report html --cov-report term-missing --cov-fail-under 95"
 
 [tool.coverage.run]

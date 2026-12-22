@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import errno
 import logging
+import math
 import os
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -41,13 +42,15 @@ class Reader:
 
     SUFFIX_VALID: ClassVar[set[str]] = {".hrv5", ".hrv"}
 
-    CHUNK_SAMPLES_N: int = 100_000
+    CHUNK_SAMPLES_N: int = 10_000
 
     HRV_DTYPES: Sequence[EnergyDType] = (
         EnergyDType.ivsample,
         EnergyDType.ivcurve,
         EnergyDType.isc_voc,
     )
+
+    VERBOSE_EXTRA: bool = False
 
     @validate_call
     def __init__(
@@ -87,9 +90,7 @@ class Reader:
                 msg = f"Unable to open HDF5-File '{self.file_path.name}'"
                 raise TypeError(msg) from xcp
 
-            if self.is_valid():
-                self._logger.debug("File is available now")
-            else:
+            if not self.is_valid():
                 self._logger.error(
                     "[FileValidation] File is faulty! "
                     "Will try to open but there might be dragons, for '%s'",
@@ -106,26 +107,27 @@ class Reader:
         if not hasattr(self, "_cal"):
             self._cal = CalibrationSeries(
                 # sheep skips scaling if cal is ideal (applied here)
-                voltage=CalibrationPair(gain=1e-6, offset=0),
-                current=CalibrationPair(gain=1e-9, offset=0),
+                voltage=CalibrationPair(gain=1e-6, offset=0),  # uV
+                current=CalibrationPair(gain=1e-9, offset=0),  # nA
             )
 
         self._refresh_file_stats()
 
-        if file_path is not None:
-            # file opened by this reader
+        if self._reader_opened:  # file opened by this reader
             self._logger.debug(
                 "Reading data from '%s'\n"
                 "\t- runtime %.1f s\n"
                 "\t- mode = %s\n"
                 "\t- window_size = %d\n"
-                "\t- size = %.3f MiB\n"
+                "\t- size = %.3f MiB, %s %s\n"
                 "\t- rate = %.0f KiB/s",
                 self.file_path.name,
                 self.runtime_s,
                 self.get_mode(),
                 self.get_window_samples(),
                 self.file_size / 2**20,
+                self.ds.compression,
+                self.ds.compression_opts,
                 self.data_rate / 2**10,
             )
 
@@ -198,7 +200,12 @@ class Reader:
             n_samples_per_chunk = self.CHUNK_SAMPLES_N
         end_max = int(self.samples_n // n_samples_per_chunk)
         end_n = end_max if end_n is None else min(end_n, end_max)
-        self._logger.debug("Reading chunk %d to %d from source-file", start_n, end_n)
+        if self.VERBOSE_EXTRA:
+            self._logger.debug(
+                "Reading chunk %d to %d from source-file",
+                start_n,
+                end_n,
+            )
 
         for i in range(start_n, end_n):
             idx_start = i * n_samples_per_chunk
@@ -255,6 +262,10 @@ class Reader:
                 return None  # or is 0 better? that may provoke div0
             return min(diffs_ls)
         return None
+
+    @staticmethod
+    def calc_sample_offset(time_offset: float) -> int:
+        return int(max(0, math.floor(core_config.SAMPLERATE_SPS * time_offset)))
 
     def is_valid(self) -> bool:
         """Check file for plausibility, validity / correctness.
@@ -337,7 +348,7 @@ class Reader:
         for dset in ["iv"]:
             comp = self.h5file["harvest"][dset].compression
             opts = self.h5file["harvest"][dset].compression_opts
-            if comp != "lzf":
+            if comp not in {"lzf", "gzip"}:
                 self._logger.warning(
                     "[FileValidation] unsupported compression found (%s != lzf) in '%s'",
                     comp,

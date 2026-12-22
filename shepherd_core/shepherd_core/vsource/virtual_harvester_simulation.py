@@ -10,6 +10,7 @@ The output file can be analyzed and plotted with shepherds tool suite.
 from contextlib import ExitStack
 from pathlib import Path
 
+import numpy as np
 from tqdm import tqdm
 
 from shepherd_core.data_models.base.calibration import CalibrationHarvester
@@ -53,7 +54,11 @@ def simulate_harvester(
         e_out_Ws = 0.0
 
         for t_, v_inp, i_inp in tqdm(
-            file_inp.read(is_raw=True), total=file_inp.chunks_n, desc="Chunk", leave=False
+            file_inp.read(is_raw=True),
+            total=file_inp.chunks_n,
+            desc="Chunk",
+            leave=False,
+            mininterval=1,
         ):
             v_uV = cal_inp.voltage.raw_to_si(v_inp) * 1e6
             i_nA = cal_inp.current.raw_to_si(i_inp) * 1e9
@@ -62,7 +67,7 @@ def simulate_harvester(
                 v_uV[n_], i_nA[n_] = hrv.ivcurve_sample(
                     _voltage_uV=int(v_uV[n_]), _current_nA=int(i_nA[n_])
                 )
-            e_out_Ws += (v_uV * i_nA).sum() * 1e-15 * file_inp.sample_interval_s
+            e_out_Ws += np.dot(v_uV, i_nA) * 1e-15 * file_inp.sample_interval_s
             if path_output:
                 v_out = cal_out.voltage.si_to_raw(v_uV / 1e6)
                 i_out = cal_out.current.si_to_raw(i_nA / 1e9)

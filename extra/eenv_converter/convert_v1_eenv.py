@@ -3,6 +3,21 @@ CLI utility to convert Shepherd V1 energy environments to Shepherd Nova's format
 
 Requires start and end timestamps to cut the original eenv.
 Ensures that the data has continuous timesteps for all sheep.
+
+Dataset     Size [GiB]  Note
+
+original    484
+
+lzf         39.0        probably bigChunk
+gzip1       33.9        probably bigChunk
+gzip6       27.7        probably bigChunk
+
+gzip6r      47.5        rescale
+gzip6rc10   41.4        rescale & chunk10x
+
+gzip6c1     31.7        chunk 1x
+gzip6c5     28.3        chunk 5x
+gzip6c10    27.7        chunk 10x
 """
 
 import math
@@ -23,6 +38,14 @@ SHP_V1_STEP_WIDTH: int = 10_000  # 10 us
 
 WRITE_CHUNK_WIDTH: int = 10_000 * SHP_V1_STEP_WIDTH  # 10_000 x 10 us -> 0.1 s
 PROCESS_CHUNK_SIZE: int = 1_000_000
+
+# rescaling to PRU saves overhead on observer
+rescale: bool = False
+scale_pru: CalibrationSeries = CalibrationSeries(
+    voltage=CalibrationPair(gain=1e-6),
+    current=CalibrationPair(gain=1e-9),
+    # time defaults to nanoseconds
+)
 
 
 def convert_file(in_file: Path, out_file: Path, tstart_ns: int, duration_ns: int) -> None:  # ruff: ignore[too-many-locals]
@@ -77,22 +100,20 @@ def convert_file(in_file: Path, out_file: Path, tstart_ns: int, duration_ns: int
         v_min = math.ceil(0 - v_offset / v_gain)
         c_min = math.ceil(0 - c_offset / c_gain)
 
+        scale_inp = CalibrationSeries(
+            voltage=CalibrationPair(gain=voltages.attrs["gain"], offset=voltages.attrs["offset"]),
+            current=CalibrationPair(gain=currents.attrs["gain"], offset=currents.attrs["offset"]),
+            # time defaults to nanoseconds
+        )
+
         with ShepherdWriter(
             file_path=out_file,
             compression=Compression.gzip6,
             mode="harvester",
             datatype=EnergyDType.ivtrace,  # IV-trace
             window_samples=0,  # 0 since dt is IV-trace
-            cal_data=CalibrationSeries(
-                # match voltage/current calibration from original file
-                # TODO: sheep can skip scaling if cal is ideal (apply here)
-                voltage=CalibrationPair(
-                    gain=voltages.attrs["gain"], offset=voltages.attrs["offset"]
-                ),
-                current=CalibrationPair(
-                    gain=currents.attrs["gain"], offset=currents.attrs["offset"]
-                ),
-            ),
+            cal_data=scale_pru if rescale else scale_inp,
+            h5_perf=True,  # for consecutive writes
             big_chunks=True,
             verbose=False,
         ) as writer:
@@ -115,9 +136,14 @@ def convert_file(in_file: Path, out_file: Path, tstart_ns: int, duration_ns: int
                 ):
                     raise RuntimeError("Input file has insufficient data")
 
-                # Clip voltage and current data
-                vs = np.clip(vs, a_min=v_min, a_max=None)
-                cs = np.clip(cs, a_min=c_min, a_max=None)
+                if rescale:
+                    vs = scale_pru.voltage.si_to_raw(scale_inp.voltage.raw_to_si(vs))
+                    cs = scale_pru.current.si_to_raw(scale_inp.current.raw_to_si(cs))
+                    # values get clipped to >=0 in si_to_raw()
+                else:
+                    # Clip voltage and current data
+                    vs = np.clip(vs, a_min=v_min, a_max=None)
+                    cs = np.clip(cs, a_min=c_min, a_max=None)
 
                 # Ensure time steps are really continuous
                 dts = ts[1:] - ts[: len(ts) - 1]

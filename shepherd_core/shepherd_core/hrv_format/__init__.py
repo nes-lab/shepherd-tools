@@ -5,7 +5,8 @@ It directly precomputes the memory-layout between userspace & PRU.
 
 TODO:
 - prototype to explore performance-gains
-- add converter for whole directories
+- static envs are smaller than core-format (1/5) BUT real world almost doubles??
+    -> useless for testbed-use
 """
 
 from .reader import Reader

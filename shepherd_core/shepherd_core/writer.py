@@ -63,7 +63,11 @@ class Writer(Reader):
             units later.
         modify_existing: (bool) explicitly enable modifying existing file
             otherwise a unique name will be found
-        compression: (str) use either None, lzf or "1" (gzips compression level)
+        compression: (str) use either None, lzf, "1" or "6" (gzip compression level)
+        big_chunks: mixed bag of experimental setting. compresses better,
+            but also loads bigger chunks at once, so ptp might perform worse
+        h5_perf: experimental setting - used by sheep - improves cache-eviction as
+            sheep always writes consecutively & never reads back chunks
         verbose: (bool) provides more debug-info
 
     """
@@ -75,7 +79,7 @@ class Writer(Reader):
     _CHUNK_SHAPE: tuple = (Reader.CHUNK_SAMPLES_N,)
 
     @validate_call
-    def __init__(  # ruff: ignore[too-many-positional-arguments]
+    def __init__(  # ruff: ignore[too-many-positional-parameters]
         self,
         file_path: Path,
         mode: str | None = None,
@@ -97,8 +101,8 @@ class Writer(Reader):
             self._compression = None
 
         if big_chunks:
-            # 1 s instead of 0.1 s (default for sheep)
-            self._CHUNK_SHAPE = (10 * Reader.CHUNK_SAMPLES_N,)
+            # enlarge - compared to 0.1 s default (for sheep)
+            self._CHUNK_SHAPE = (5 * Reader.CHUNK_SAMPLES_N,)
             # TODO: this should be aligned with optimum for beaglebone (~600k entries)
 
         if not hasattr(self, "_logger"):
@@ -199,8 +203,9 @@ class Writer(Reader):
                     self.h5file["data"][ds].attrs[param] = cal_data[ds][param]
 
         # show key parameters for h5-performance
-        settings = list(self.h5file.id.get_access_plist().get_cache())
-        self._logger.debug("H5Py Cache_setting=%s (_mdc, _nslots, _nbytes, _w0)", settings)
+        if self.VERBOSE_EXTRA:
+            settings = list(self.h5file.id.get_access_plist().get_cache())
+            self._logger.debug("H5Py Cache-setting=%s (_mdc, _nslots, _nbytes, _w0)", settings)
 
         super().__init__(file_path=file_path, verbose=verbose)
 
@@ -295,6 +300,8 @@ class Writer(Reader):
             current: ndarray as raw unsigned integers
 
         """
+        self.energy_Ws = None  # invalidate fast-path
+
         len_new = min(voltage.size, current.size)
 
         if isinstance(timestamp, float):
@@ -361,6 +368,7 @@ class Writer(Reader):
             self.ds_time.resize((size_new,))
             self.ds_voltage.resize((size_new,))
             self.ds_current.resize((size_new,))
+            self.energy_Ws = None  # invalidate fast-path
 
     def __setitem__(self, key: str, item: Any) -> None:
         """Conveniently store relevant key-value data (attribute) in H5-structure."""

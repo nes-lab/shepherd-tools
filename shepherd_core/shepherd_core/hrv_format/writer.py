@@ -35,6 +35,7 @@ class Writer(Reader):
 
     DATATYPE_DEFAULT: EnergyDType = EnergyDType.ivsample
     SAMPLE_SIZE_MAX: int = 2 * 4  # IV both u4
+    COMPRESSION_DEFAULT: Compression = Compression.gzip6
 
     @validate_call
     def __init__(
@@ -48,7 +49,7 @@ class Writer(Reader):
     ) -> None:
         self._modify: bool = False  # keep it simple
 
-        self._compression = compression_dict[Compression.lzf]
+        self._compression = compression_dict[self.COMPRESSION_DEFAULT]
 
         if not hasattr(self, "_logger"):
             self._logger: logging.Logger = logging.getLogger("SHPCore.HrvWriter")
@@ -63,7 +64,8 @@ class Writer(Reader):
             raise ValueError(msg)
         if self._modify or force_overwrite or not file_path.exists():
             file_path = file_path.resolve()
-            self._logger.debug("Storing data to   '%s'", file_path)
+            if self.VERBOSE_EXTRA:
+                self._logger.debug("Storing data to   '%s'", file_path)
         elif file_path.exists() and not file_path.is_file():
             msg = f"Path is not a file ({file_path})"
             raise TypeError(msg)
@@ -112,8 +114,9 @@ class Writer(Reader):
             raise ValueError("Window Size argument needed for ivcurve-Datatype")
 
         # show key parameters for h5-performance
-        settings = list(self.h5file.id.get_access_plist().get_cache())
-        self._logger.debug("H5Py Cache_setting=%s (_mdc, _nslots, _nbytes, _w0)", settings)
+        if self.VERBOSE_EXTRA:
+            settings = list(self.h5file.id.get_access_plist().get_cache())
+            self._logger.debug("H5Py Cache-setting=%s (_mdc, _nslots, _nbytes, _w0)", settings)
 
         super().__init__(file_path=file_path, verbose=verbose)
 
@@ -131,10 +134,19 @@ class Writer(Reader):
     ) -> None:
         self._align()
         self._refresh_file_stats()
-        self._logger.debug(
-            "closing hdf5 file, %.1f s iv-data, size = %.3f MiB, rate = %.0f KiB/s",
+        self._logger.debug(  # TODO: create general fn for that string?
+            "Closing hrv-file '%s'\n"
+            "\t- runtime = %.1f s %s\n"
+            "\t- window-size = %s\n"
+            "\t- size = %.3f MiB, %s %s\n"
+            "\t- rate = %.0f KiB/s",
+            self.file_path.resolve(),
             self.runtime_s,
+            self.get_datatype(),
+            self.get_window_samples(),
             self.file_size / 2**20,
+            self.ds.compression,
+            self.ds.compression_opts,
             self.data_rate / 2**10,
         )
         self.is_valid()
@@ -171,8 +183,8 @@ class Writer(Reader):
             compression=self._compression,
             shuffle=True,
         )
-        self.ds.attrs["unit"] = "V;A"
-        self.ds.attrs["description"] = "value_SI = value_raw * gain + offset"
+        self.ds.attrs["unit"] = "uV;nA"
+        self.ds.attrs["description"] = "value_SI = value_raw * gain"
 
     @staticmethod
     def _test_endianness() -> None:

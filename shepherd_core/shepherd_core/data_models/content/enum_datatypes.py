@@ -9,8 +9,8 @@ from enum import StrEnum
 class Compression(StrEnum):
     """Options for choosing a dataset-compression."""
 
-    lzf = "lzf"  # not native hdf5
-    gzip1 = gzip = default = "1"  # higher compr & load
+    lzf = default = "lzf"  # not native hdf5, BUT less prone to sync-drift (compared to gzip)
+    gzip1 = gzip = "1"  # higher compr & load -> despite low cpu-util this causes sync-drift
     gzip6 = "6"  # ONLY for harvesting-traces (smaller timeseries-compression)
     null = "None"
     # NOTE: lzf & external file-compression (xz or zstd) work better than gzip

@@ -30,7 +30,7 @@ class AbcClient(ABC):
         global tb_client  # ruff: ignore[global-statement]
         tb_client = self
 
-    def insert_resource(self, data: ShpModel) -> bool:  # ruff: ignore[no-self-use]
+    def insert_resource(self, data: ShpModel) -> bool:  # ruff: ignore[unused-self]
         """Insert (and probably replace) entry."""
         log.warning(
             "Missing account-details or capabilities for inserting content '%s'.",

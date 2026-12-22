@@ -1,4 +1,9 @@
-"""I-V Surface generation script for a multivariate random walk of sample PV panels."""
+"""I-V Surface generation script for a multivariate random walk of sample PV panels.
+
+Note: the random walk is okay for short-term traces,
+    but after one hour a clear down-trend is visible.
+    3h in and all but one node have minimal energy.
+"""
 
 import math
 from collections.abc import Callable
@@ -30,16 +35,19 @@ class Params(BaseModel):
 
     root_path: Path = root_storage_default
     dir_name: str = "synthetic_multivariate_random_walk"
-    duration: int = 1 * 60 * 60
+    duration: int = 3 * 60 * 60
+    # NOTE: 4h fail due to resource constraint (some byteIO-obj can't be resized)
     chunk_size: int = 2_000_000
     # custom config below
-    node_count: int = 30
+    node_count: int = 40
     # 1 combinations, 20 nodes, 1h
     description: str = (
         "I-V Surface of an emulated PV cell setup. "
         "Uses a multivariate random walk to determine open-circuit voltages for the cells. "
         "Uses the given PV panel model to calculate terminal current at given terminal voltage. "
-        "Applies a voltage ramp to generate I-V surfaces."
+        "Applies a voltage ramp to generate I-V surfaces. Note that the random walk has a downward "
+        "energy-trend over time. At 1 h it's visible, but after 3 h all but one node have minimal "
+        "energy left."
     )
     metadata: dict[str, Any] = {
         "seed": common_seed,
@@ -66,7 +74,7 @@ class SDMNoRP:
     T_stc: float = 25 + const.zero_Celsius  # 25 C in Kelvin
     g_stc: float = 1000  # W/m2
 
-    def __init__(  # ruff: ignore[too-many-positional-arguments]
+    def __init__(  # ruff: ignore[too-many-positional-parameters]
         self,
         name: str,
         I_SC_stc: float,
@@ -163,7 +171,8 @@ class SDMNoRP:
         # Equation 4
         I_SC = gg_stc * self.dI_SCdgg_stc
         # Equation 5
-        V_OC = self.V_OC_stcg + math.log(gg_stc) / self.mn
+        # mod: prevent div0 in eq6
+        V_OC = max(0.001, self.V_OC_stcg + math.log(gg_stc) / self.mn)
         # Equation 3
         I_ph = I_SC
         # Equation 6
@@ -213,7 +222,7 @@ class MultivarRndWalk(EEnvGenerator):
     a voltage ramp to generate surfaces.
     """
 
-    def __init__(  # ruff: ignore[too-many-positional-arguments]
+    def __init__(  # ruff: ignore[too-many-positional-parameters]
         self,
         node_count: int,
         seed: int | None,

@@ -1,4 +1,12 @@
-"""Generator for all synthetic Energy-Environments."""
+"""Generator for all synthetic Energy-Environments.
+
+Dataset     Size [GiB]  Note
+
+lzf         112.9       1h
+gzip1       100.0       1h
+gzip6       56.9        1h
+
+"""
 
 from collections.abc import Callable
 from typing import Any
