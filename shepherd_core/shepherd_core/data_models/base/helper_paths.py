@@ -9,7 +9,19 @@ from collections.abc import Iterable
 from pathlib import Path
 from pathlib import PurePath
 from pathlib import PurePosixPath
+from typing import Annotated
 from typing import Any
+
+from pydantic import PlainSerializer
+
+
+def _as_posix(path: PurePath) -> str:
+    return path.as_posix().replace("\\", "/")
+
+
+PosixSerializer = PlainSerializer(_as_posix, return_type=str, when_used="json")
+PathPosix = Annotated[Path, PosixSerializer]
+# TODO: replace Path with PathPosix in models
 
 
 def path_posix(path: Path) -> Path:
