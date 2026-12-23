@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from itertools import product
+from multiprocessing import Pool
 from pathlib import Path
 from pathlib import PurePosixPath
 from typing import Any
@@ -18,6 +19,7 @@ from shepherd_core.data_models.content import EnergyEnvironment
 from shepherd_core.data_models.content import EnergyProfile
 from shepherd_core.data_models.content.enum_datatypes import EnergyDType
 from shepherd_core.logger import log
+from tqdm.auto import tqdm
 
 
 class Params(BaseModel):
@@ -156,50 +158,68 @@ def create_meta_data(params: Params = params_default) -> None:
     combinations = product(
         params.voltages, params.currents, params.duty_cycles, params.on_durations
     )
-    for voltage, current, duty_cycle, on_duration in combinations:
-        name_ds = (
-            f"avg_{round(duty_cycle * 100.0)}%_{round(on_duration * 1e6)}us_"
-            f"{round(voltage * 1000.0)}mV_{round(current * 1000.0)}mA"
-        )
-        eprofiles: list[EnergyProfile] = []
-        for node_idx in range(params.node_count):
-            file_path = folder_path / name_ds / f"node{node_idx:03d}.h5"
-            epro = EnergyProfile.derive_from_file(file_path)
-            data_update = {
-                # pretend data is available on server already (will be copied)
-                "data_path": PurePosixPath("/var/shepherd/content/eenv/nes_lab/")
-                / file_path.relative_to(params.root_path),
-                "data_2_copy": False,
-            }
-            eprofiles.append(epro.model_copy(deep=True, update=data_update))
+    BarEnvs = tqdm(list(combinations), desc="environment", unit="env", position=0, mininterval=1)
+    with Pool() as pool, BarEnvs as bar_envs:
+        for voltage, current, duty_cycle, on_duration in bar_envs:
+            name_ds = (
+                f"avg_{round(duty_cycle * 100.0)}%_{round(on_duration * 1e6)}us_"
+                f"{round(voltage * 1000.0)}mV_{round(current * 1000.0)}mA"
+            )
+            bar_envs.set_postfix_str(name_ds)
 
-        params.metadata["on_voltage_V"] = voltage
-        params.metadata["on_current_A"] = current
-        params.metadata["duty_cycle"] = duty_cycle
-        params.metadata["on_duration_s"] = on_duration
+            file_paths = [
+                folder_path / name_ds / f"node{node_idx:03d}.h5"
+                for node_idx in range(params.node_count)
+            ]
+            # only the expensive analysis runs in the pool; imap() yields results in the
+            # order of file_paths (regardless of finish order) and as soon as each is ready
+            eprofiles: list[EnergyProfile] = []
+            BarEProfiles = tqdm(
+                pool.imap(EnergyProfile.derive_from_file, file_paths),
+                total=len(file_paths),
+                desc="nodes",
+                unit="n",
+                position=1,
+                leave=False,
+                mininterval=1,
+            )
+            with BarEProfiles as bar_eprofiles:
+                for file_path, eprofile in zip(file_paths, bar_eprofiles, strict=True):
+                    data_update = {
+                        # pretend data is available on server already (will be copied)
+                        "data_path": PurePosixPath("/var/shepherd/content/eenv/nes_lab/")
+                        / file_path.relative_to(params.root_path),
+                        "data_2_copy": False,
+                    }
+                    eprofiles.append(eprofile.model_copy(deep=True, update=data_update))
 
-        eenv = EnergyEnvironment(
-            name=f"{params.dir_name}_{name_ds}",
-            description=(
-                "Random on-off pattern with fixed on-voltage & -current "
-                f"({voltage:.3f} V, {current:.3f} A). "
-                "Each node's state is independently generated using a markov process such that "
-                "the average duty cycle and on-duration matches the given values "
-                f"({duty_cycle * 100:.1f} % duty with {on_duration * 1000:.1f} ms on-duration)."
-            ),
-            comment=f"created with {path_file.relative_to(path_file.parents[2])}",
-            energy_profiles=eprofiles,
-            owner="Ingmar",
-            group="NES_Lab",
-            visible2group=True,
-            visible2all=True,
-            metadata=params.metadata,
-        )
-        eenv_wrap = Wrapper(
-            datatype=EnergyEnvironment.__name__,
-            parameters=eenv.model_dump(exclude_none=True, mode="json"),
-        ).model_dump(mode="json", exclude_unset=True, exclude_defaults=True)
-        wraps.append(eenv_wrap)
+            params.metadata["on_voltage_V"] = voltage
+            params.metadata["on_current_A"] = current
+            params.metadata["duty_cycle"] = duty_cycle
+            params.metadata["on_duration_s"] = on_duration
+
+            eenv = EnergyEnvironment(
+                name=f"{params.dir_name}_{name_ds}",
+                description=(
+                    "Random on-off pattern with fixed on-voltage & -current "
+                    f"({voltage:.3f} V, {current:.3f} A). "
+                    "Each node's state is independently generated using a markov process such that "
+                    "the average duty cycle and on-duration matches the given values "
+                    f"({duty_cycle * 100:.1f} % duty with {on_duration * 1000:.1f} ms on-duration)."
+                ),
+                comment=f"created with {path_file.relative_to(path_file.parents[2])}",
+                energy_profiles=eprofiles,
+                owner="Ingmar",
+                group="NES_Lab",
+                visible2group=True,
+                visible2all=True,
+                metadata=params.metadata,
+            )
+            eenv_wrap = Wrapper(
+                datatype=EnergyEnvironment.__name__,
+                parameters=eenv.model_dump(exclude_none=True, mode="json"),
+            ).model_dump(mode="json", exclude_unset=True, exclude_defaults=True)
+            wraps.append(eenv_wrap)
 
     with (params.root_path / f"_metadata_eenvs_{params.dir_name}.yaml").open(
         "w", encoding="utf-8"
