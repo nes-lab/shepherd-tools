@@ -1,6 +1,12 @@
 # History of Changes
 
-## v2026.12.1 unreleased
+## v2026.12.2 unreleased
+
+- fix path-format (posix) in eenv fixtures
+- add new PathPosix type for models
+- regenerate metadata of eenvs & add multiprocessing to the slowest generators
+
+## v2026.12.1
 
 - default compression of recordings was changed from gzip1 to lzf
   - main reason is to fix sync-drift of the observers
