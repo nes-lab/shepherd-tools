@@ -15,39 +15,39 @@
     visible2all: true
     sw_ver: 2026.01.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_jogging_mixed\node0.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_jogging_mixed/node0.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3505.9
-      energy_Ws: 0.12314653441201007
+      energy_Ws: 0.1231465347632652
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_jogging_mixed\node1.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_jogging_mixed/node1.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3505.9
-      energy_Ws: 11.296377274071403
+      energy_Ws: 11.29637730629245
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_jogging_mixed\node2.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_jogging_mixed/node2.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3505.9
-      energy_Ws: 0.14334367351325808
+      energy_Ws: 0.14334367392212216
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_jogging_mixed\node3.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_jogging_mixed/node3.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3505.9
-      energy_Ws: 11.855213656347466
+      energy_Ws: 11.855213690162495
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_jogging_mixed\node4.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_jogging_mixed/node4.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3505.9
-      energy_Ws: 0.21291516097076163
+      energy_Ws: 0.2129151615780669
       valid: true
       repetitions_ok: false
     metadata:
@@ -87,53 +87,53 @@
     visible2all: true
     sw_ver: 2026.01.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_stairs_solar\node0.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_stairs_solar/node0.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3608.1
-      energy_Ws: 5.6566576172144085
+      energy_Ws: 5.6566576328920695
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_stairs_solar\node1.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_stairs_solar/node1.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3608.1
-      energy_Ws: 6.2077136496378476
+      energy_Ws: 6.207713666842782
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_stairs_solar\node2.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_stairs_solar/node2.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3608.1
-      energy_Ws: 6.603229972528401
+      energy_Ws: 6.603229990829529
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_stairs_solar\node3.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_stairs_solar/node3.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3608.1
-      energy_Ws: 4.543840045051754
+      energy_Ws: 4.543840057645194
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_stairs_solar\node4.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_stairs_solar/node4.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3608.1
-      energy_Ws: 6.7863264401603525
+      energy_Ws: 6.78632645896894
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_stairs_solar\node5.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_stairs_solar/node5.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3608.1
-      energy_Ws: 8.181260212152964
+      energy_Ws: 8.181260234827667
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_stairs_solar\node6.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_stairs_solar/node6.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3608.1
-      energy_Ws: 2.6587201900789807
+      energy_Ws: 2.6587201974477366
       valid: true
       repetitions_ok: false
     metadata:
@@ -168,39 +168,39 @@
     visible2all: true
     sw_ver: 2026.01.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_office_solar\node0.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_office_solar/node0.h5
       data_type: ivsample
       data_2_copy: false
       duration: 10798.0
-      energy_Ws: 2.6068224951064622
+      energy_Ws: 2.606822497520633
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_office_solar\node1.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_office_solar/node1.h5
       data_type: ivsample
       data_2_copy: false
       duration: 10798.0
-      energy_Ws: 2.5833475376590114
+      energy_Ws: 2.583347540051442
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_office_solar\node2.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_office_solar/node2.h5
       data_type: ivsample
       data_2_copy: false
       duration: 10798.0
-      energy_Ws: 1.9031594863654513
+      energy_Ws: 1.9031594881279636
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_office_solar\node3.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_office_solar/node3.h5
       data_type: ivsample
       data_2_copy: false
       duration: 10798.0
-      energy_Ws: 1.1853006956547987
+      energy_Ws: 1.1853006967525028
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_office_solar\node4.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_office_solar/node4.h5
       data_type: ivsample
       data_2_copy: false
       duration: 10798.0
-      energy_Ws: 1.6142063814249146
+      energy_Ws: 1.6142063829198263
       valid: true
       repetitions_ok: false
     metadata:
@@ -237,46 +237,46 @@
     visible2all: true
     sw_ver: 2026.01.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_cars_piezo\node0.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_cars_piezo/node0.h5
       data_type: ivsample
       data_2_copy: false
       duration: 4687.3
-      energy_Ws: 0.05485783944278476
+      energy_Ws: 0.0548578395598198
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_cars_piezo\node1.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_cars_piezo/node1.h5
       data_type: ivsample
       data_2_copy: false
       duration: 4687.3
-      energy_Ws: 0.03921682491596552
+      energy_Ws: 0.03921682499963165
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_cars_piezo\node2.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_cars_piezo/node2.h5
       data_type: ivsample
       data_2_copy: false
       duration: 4687.3
-      energy_Ws: 0.03265685335810709
+      energy_Ws: 0.03265685342777803
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_cars_piezo\node3.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_cars_piezo/node3.h5
       data_type: ivsample
       data_2_copy: false
       duration: 4687.3
-      energy_Ws: 0.036666114662291444
+      energy_Ws: 0.03666611474051583
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_cars_piezo\node4.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_cars_piezo/node4.h5
       data_type: ivsample
       data_2_copy: false
       duration: 4687.3
-      energy_Ws: 0.03168108302867538
+      energy_Ws: 0.0316810830962646
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_cars_piezo\node5.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_cars_piezo/node5.h5
       data_type: ivsample
       data_2_copy: false
       duration: 4687.3
-      energy_Ws: 0.02469128285599746
+      energy_Ws: 0.02469128290867446
       valid: true
       repetitions_ok: false
     metadata:
@@ -315,46 +315,46 @@
     visible2all: true
     sw_ver: 2026.01.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo\node0.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo/node0.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3880.2
-      energy_Ws: 0.004556345600627146
+      energy_Ws: 0.004556345612369701
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo\node1.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo/node1.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3880.2
-      energy_Ws: 0.11190667068638331
+      energy_Ws: 0.11190667097478771
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo\node2.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo/node2.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3880.2
-      energy_Ws: 0.08173890088048834
+      energy_Ws: 0.08173890109114477
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo\node3.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo/node3.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3880.2
-      energy_Ws: 0.021293177990324163
+      energy_Ws: 0.02129317804520067
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo\node4.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo/node4.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3880.2
-      energy_Ws: 0.1469314517041782
+      energy_Ws: 0.14693145208284802
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo\node5.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo/node5.h5
       data_type: ivsample
       data_2_copy: false
       duration: 3880.2
-      energy_Ws: 0.11316661373453998
+      energy_Ws: 0.11316661402619148
       valid: true
       repetitions_ok: false
     metadata:
@@ -393,46 +393,46 @@
     visible2all: true
     sw_ver: 2026.01.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo_tumble_only\node0.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo_tumble_only/node0.h5
       data_type: ivsample
       data_2_copy: false
       duration: 2400.0
-      energy_Ws: 0.0031046223760642353
+      energy_Ws: 0.003104622389000163
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo_tumble_only\node1.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo_tumble_only/node1.h5
       data_type: ivsample
       data_2_copy: false
       duration: 2400.0
-      energy_Ws: 0.1089834490419615
+      energy_Ws: 0.10898344949605923
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo_tumble_only\node2.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo_tumble_only/node2.h5
       data_type: ivsample
       data_2_copy: false
       duration: 2400.0
-      energy_Ws: 0.07833955365857408
+      energy_Ws: 0.07833955398498886
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo_tumble_only\node3.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo_tumble_only/node3.h5
       data_type: ivsample
       data_2_copy: false
       duration: 2400.0
-      energy_Ws: 0.01929702622713178
+      energy_Ws: 0.019297026307536054
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo_tumble_only\node4.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo_tumble_only/node4.h5
       data_type: ivsample
       data_2_copy: false
       duration: 2400.0
-      energy_Ws: 0.1435408645616372
+      energy_Ws: 0.14354086515972417
       valid: true
       repetitions_ok: false
-    - data_path: \var\shepherd\content\eenv\nes_lab\bonito\bonito_washer_piezo_tumble_only\node5.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/bonito_washer_piezo_tumble_only/node5.h5
       data_type: ivsample
       data_2_copy: false
       duration: 2400.0
-      energy_Ws: 0.11250889348284673
+      energy_Ws: 0.11250889395163381
       valid: true
       repetitions_ok: false
     metadata:

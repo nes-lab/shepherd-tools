@@ -12,6 +12,7 @@ from typing import final
 from pydantic import Field
 from pydantic import model_validator
 
+from shepherd_core.data_models.base.helper_paths import path_is_contained
 from shepherd_core.data_models.base.shepherd import ShpModel
 from shepherd_core.data_models.base.timezone import local_tz
 from shepherd_core.data_models.content.enum_datatypes import Compression
@@ -20,8 +21,6 @@ from shepherd_core.data_models.content.virtual_source_config import vhrv_mppt_op
 from shepherd_core.data_models.experiment import observer_features_defaults
 from shepherd_core.data_models.experiment.observer_features import PowerTracing
 from shepherd_core.data_models.experiment.observer_features import SystemLogging
-
-from .helper_paths import path_is_contained
 
 
 @final

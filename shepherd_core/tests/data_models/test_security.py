@@ -4,12 +4,12 @@ from pathlib import PurePosixPath
 import pytest
 import shepherd_core.data_models as sdm
 from shepherd_core.config import core_config
+from shepherd_core.data_models.base.helper_paths import path_is_contained
 from shepherd_core.data_models.content.enum_datatypes import FirmwareDType
 from shepherd_core.data_models.task import TestbedTasks
 from shepherd_core.data_models.task.emulation import EmulationTask
 from shepherd_core.data_models.task.firmware_mod import FirmwareModTask
 from shepherd_core.data_models.task.harvest import HarvestTask
-from shepherd_core.data_models.task.helper_paths import path_is_contained
 from shepherd_core.data_models.task.programming import ProgrammingTask
 from shepherd_core.data_models.testbed import Testbed
 

@@ -17,6 +17,8 @@ from pydantic import model_validator
 from pydantic import validate_call
 
 from shepherd_core.data_models.base.content import IdInt64
+from shepherd_core.data_models.base.helper_paths import path_is_contained
+from shepherd_core.data_models.base.helper_paths import path_posix
 from shepherd_core.data_models.base.shepherd import ShpModel
 from shepherd_core.data_models.base.timezone import local_tz
 from shepherd_core.data_models.content.enum_datatypes import Compression
@@ -32,9 +34,6 @@ from shepherd_core.data_models.experiment.target_config import vsrc_neutral
 from shepherd_core.data_models.testbed import Testbed
 from shepherd_core.data_models.testbed.cape import TargetPort
 from shepherd_core.logger import log
-
-from .helper_paths import path_is_contained
-from .helper_paths import path_posix
 
 
 @final

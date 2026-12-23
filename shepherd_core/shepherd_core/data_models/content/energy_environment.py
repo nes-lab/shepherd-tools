@@ -58,6 +58,7 @@ from pydantic import validate_call
 
 from shepherd_core.data_models.base.content import ContentModel
 from shepherd_core.data_models.base.content import id_default
+from shepherd_core.data_models.base.helper_paths import PathPosix
 from shepherd_core.data_models.base.shepherd import ShpModel
 from shepherd_core.data_models.base.timezone import local_now
 from shepherd_core.logger import log
@@ -71,7 +72,8 @@ from .enum_datatypes import EnergyDType
 class EnergyProfile(ShpModel):
     """Metadata representation of scalar energy-recording."""
 
-    data_path: Path
+    data_path: PathPosix
+    """ ⤷ TODO: PathPosix is an experiment - bring it to other content as well"""
     data_type: EnergyDType
     data_2_copy: bool = True
     """ ⤷ signals that file has to be copied to testbed"""

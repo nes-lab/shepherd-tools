@@ -11,14 +11,14 @@ from pydantic import validate_call
 
 from shepherd_core.data_models.base.content import IdInt64
 from shepherd_core.data_models.base.content import NameStr
+from shepherd_core.data_models.base.helper_paths import path_is_contained
+from shepherd_core.data_models.base.helper_paths import path_posix
 from shepherd_core.data_models.base.shepherd import ShpModel
 from shepherd_core.data_models.experiment.experiment import Experiment
 from shepherd_core.data_models.testbed.testbed import Testbed
 
 from .emulation import EmulationTask
 from .firmware_mod import FirmwareModTask
-from .helper_paths import path_is_contained
-from .helper_paths import path_posix
 from .programming import ProgrammingTask
 
 

@@ -13,6 +13,8 @@ from pydantic import validate_call
 
 from shepherd_core.data_models.base.content import IdInt64
 from shepherd_core.data_models.base.content import SafeStr
+from shepherd_core.data_models.base.helper_paths import path_is_contained
+from shepherd_core.data_models.base.helper_paths import path_posix
 from shepherd_core.data_models.base.shepherd import ShpModel
 from shepherd_core.data_models.content.enum_datatypes import FirmwareDType
 from shepherd_core.data_models.content.firmware import suffix_to_DType
@@ -21,9 +23,6 @@ from shepherd_core.data_models.testbed.cape import TargetPort
 from shepherd_core.data_models.testbed.mcu import ProgrammerProtocol
 from shepherd_core.data_models.testbed.target import MCUPort
 from shepherd_core.data_models.testbed.testbed import Testbed
-
-from .helper_paths import path_is_contained
-from .helper_paths import path_posix
 
 
 @final

@@ -12,11 +12,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_50mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_50mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 719.9999994999952
+      energy_Ws: 720.0000000001025
       valid: true
       repetitions_ok: true
     metadata:
@@ -39,11 +39,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_10mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_10mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 143.99999989999998
+      energy_Ws: 144.00000000000634
       valid: true
       repetitions_ok: true
     metadata:
@@ -66,11 +66,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_5mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_5mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 71.99999994999999
+      energy_Ws: 72.00000000000317
       valid: true
       repetitions_ok: true
     metadata:
@@ -93,11 +93,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_20mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_20mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 287.99999979999996
+      energy_Ws: 288.0000000000127
       valid: true
       repetitions_ok: true
     metadata:
@@ -120,11 +120,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_2mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_2mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 28.79999998000002
+      energy_Ws: 28.800000000003386
       valid: true
       repetitions_ok: true
     metadata:
@@ -147,11 +147,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\1000mV_1mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/1000mV_1mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 14.39999999000001
+      energy_Ws: 14.400000000001693
       valid: true
       repetitions_ok: true
     metadata:
@@ -174,11 +174,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_50mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_50mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 1439.9999989999903
+      energy_Ws: 1440.000000000205
       valid: true
       repetitions_ok: true
     metadata:
@@ -201,11 +201,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_10mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_10mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 287.99999979999996
+      energy_Ws: 288.0000000000127
       valid: true
       repetitions_ok: true
     metadata:
@@ -228,11 +228,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_5mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_5mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 143.99999989999998
+      energy_Ws: 144.00000000000634
       valid: true
       repetitions_ok: true
     metadata:
@@ -255,11 +255,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_20mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_20mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 575.9999995999999
+      energy_Ws: 576.0000000000254
       valid: true
       repetitions_ok: true
     metadata:
@@ -282,11 +282,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_2mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_2mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 57.59999996000004
+      energy_Ws: 57.60000000000677
       valid: true
       repetitions_ok: true
     metadata:
@@ -309,11 +309,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\2000mV_1mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/2000mV_1mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 28.79999998000002
+      energy_Ws: 28.800000000003386
       valid: true
       repetitions_ok: true
     metadata:
@@ -336,11 +336,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_50mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_50mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 2159.999998500007
+      energy_Ws: 2159.9999999999736
       valid: true
       repetitions_ok: true
     metadata:
@@ -363,11 +363,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_10mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_10mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 431.9999996999992
+      energy_Ws: 432.00000000001666
       valid: true
       repetitions_ok: true
     metadata:
@@ -390,11 +390,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_5mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_5mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 215.9999998499996
+      energy_Ws: 216.00000000000833
       valid: true
       repetitions_ok: true
     metadata:
@@ -417,11 +417,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_20mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_20mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 863.9999993999984
+      energy_Ws: 864.0000000000333
       valid: true
       repetitions_ok: true
     metadata:
@@ -444,11 +444,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_2mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_2mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 86.39999993999926
+      energy_Ws: 86.4000000000031
       valid: true
       repetitions_ok: true
     metadata:
@@ -471,11 +471,11 @@
     visible2all: true
     sw_ver: 2026.02.1
     energy_profiles:
-    - data_path: \var\shepherd\content\eenv\nes_lab\synthetic_static\3000mV_1mA.h5
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3000mV_1mA.h5
       data_type: ivsample
       data_2_copy: false
       duration: 14400.0
-      energy_Ws: 43.19999996999963
+      energy_Ws: 43.20000000000155
       valid: true
       repetitions_ok: true
     metadata:

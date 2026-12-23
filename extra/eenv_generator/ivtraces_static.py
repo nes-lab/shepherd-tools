@@ -114,7 +114,7 @@ def create_meta_data(params: Params = params_default) -> None:
         ).model_dump(mode="json", exclude_unset=True, exclude_defaults=True)
         wraps.append(eenv_wrap)
 
-    with (folder_path / f"_metadata_eenvs_{params.dir_name}.yaml").open(
+    with (params.root_path / f"_metadata_eenvs_{params.dir_name}.yaml").open(
         "w", encoding="utf-8"
     ) as fp:
         ryaml.dump(fp, wraps)
