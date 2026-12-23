@@ -1,6 +1,12 @@
 # History of Changes
 
-## v2026.12.2 unreleased
+## v2026.12.3 unreleased
+
+- add multiprocessing to the slowest model.check()
+- add verbose mode to model.exists()
+- limit eenvs to 2h max (32bit compat for sheeps)
+
+## v2026.12.2
 
 - fix path-format (posix) in eenv fixtures
 - add new PathPosix type for models

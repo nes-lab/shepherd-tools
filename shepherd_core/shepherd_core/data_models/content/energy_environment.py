@@ -147,6 +147,7 @@ class EnergyProfile(ShpModel):
 
     def exists(self) -> bool:
         """Check if embedded file exists."""
+        # TODO: add option for verbose error / warning -> others models also
         return self.data_path.exists()
 
     @classmethod
@@ -420,4 +421,5 @@ class EnergyEnvironment(ContentModel):
 
     def check(self) -> bool:
         """Check validity of embedded Energy-Profile."""
+        # TODO: add multiprocessing - as it speeds up checks on server / herd massively
         return all(profile.check() for profile in self.energy_profiles)
