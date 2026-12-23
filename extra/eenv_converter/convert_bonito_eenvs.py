@@ -5,7 +5,6 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
-from pathlib import PurePosixPath
 from typing import Any
 
 import ryaml
@@ -253,7 +252,7 @@ def create_meta_data(path_dir: Path = root_storage_default) -> None:
             eprofile = EnergyProfile.derive_from_file(file_path)
             data_update = {
                 # pretend data is available on server already (will be copied)
-                "data_path": PurePosixPath("/var/shepherd/content/eenv/nes_lab/")
+                "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
                 / file_path.relative_to(path_dir),
                 "data_2_copy": False,
             }

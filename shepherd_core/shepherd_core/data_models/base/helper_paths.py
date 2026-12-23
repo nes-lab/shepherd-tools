@@ -21,7 +21,7 @@ def _as_posix(path: PurePath) -> str:
 
 PosixSerializer = PlainSerializer(_as_posix, return_type=str, when_used="json")
 PathPosix = Annotated[Path, PosixSerializer]
-# TODO: replace Path with PathPosix in models
+# TODO: replace Path with PathPosix in models for cleaner exports
 
 
 def path_posix(path: Path) -> Path:

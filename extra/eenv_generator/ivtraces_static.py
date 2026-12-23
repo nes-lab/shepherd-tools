@@ -3,7 +3,6 @@
 from collections.abc import Callable
 from itertools import product
 from pathlib import Path
-from pathlib import PurePosixPath
 from typing import Any
 
 import numpy as np
@@ -89,7 +88,7 @@ def create_meta_data(params: Params = params_default) -> None:
         epro = EnergyProfile.derive_from_file(file_path, repetition_ok=True)
         data_update = {
             # pretend data is available on server already (will be copied)
-            "data_path": PurePosixPath("/var/shepherd/content/eenv/nes_lab/")
+            "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
             / file_path.relative_to(params.root_path),
             "data_2_copy": False,
         }

@@ -5,7 +5,6 @@ from collections.abc import Callable
 from itertools import product
 from multiprocessing import Pool
 from pathlib import Path
-from pathlib import PurePosixPath
 from typing import Any
 
 import numpy as np
@@ -153,7 +152,7 @@ def create_meta_data(params: Params = params_default) -> None:
 
     folder_path = params.root_path / params.dir_name
     combinations = product(params.voltages, params.currents, params.periods, params.duty_cycles)
-    BarEnvs = tqdm(list(combinations), desc="environment", unit="n", position=0, mininterval=1)
+    BarEnvs = tqdm(list(combinations), desc="environment", unit="n", position=2, mininterval=1)
     with Pool() as pool, BarEnvs as bar_envs:
         for voltage, current, period, duty_cycle in bar_envs:
             name_ds = (
@@ -182,7 +181,7 @@ def create_meta_data(params: Params = params_default) -> None:
                 for file_path, eprofile in zip(file_paths, bar_eprofiles, strict=True):
                     data_update = {
                         # pretend data is available on server already (will be copied)
-                        "data_path": PurePosixPath("/var/shepherd/content/eenv/nes_lab/")
+                        "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
                         / file_path.relative_to(params.root_path),
                         "data_2_copy": False,
                     }
