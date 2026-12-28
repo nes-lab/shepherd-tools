@@ -19,6 +19,8 @@ from ivtraces_on_off_markov import create_meta_data as meta_onpattern
 from ivtraces_on_off_markov import get_worker_configs as get_configs_onpattern
 from ivtraces_on_off_windows import create_meta_data as meta_onwindow
 from ivtraces_on_off_windows import get_worker_configs as get_configs_onwindow
+from ivtraces_ramps import create_meta_data as meta_ramps
+from ivtraces_ramps import get_worker_configs as get_configs_ramps
 from ivtraces_static import create_meta_data as meta_static
 from ivtraces_static import get_worker_configs as get_configs_static
 
@@ -32,6 +34,7 @@ def get_config_for_workers() -> list[tuple[Callable, dict[str, Any]]]:
     cfgs: list[tuple[Callable, dict[str, Any]]] = [
         # get_configs_random_walk, # see below
         *get_configs_static(),
+        *get_configs_ramps(),
         *get_configs_onwindow(),
         *get_configs_onpattern(),
     ]
@@ -46,6 +49,7 @@ def create_meta_data() -> None:
     process_mp(
         worker_cfgs=[
             (meta_static, {}),
+            (meta_ramps, {}),
             (meta_onwindow, {}),
             (meta_onpattern, {}),
             (meta_random_walk, {}),
