@@ -420,6 +420,16 @@ class EnergyEnvironment(ContentModel):
         return all(profile.exists() for profile in self.energy_profiles)
 
     def check(self) -> bool:
-        """Check validity of embedded Energy-Profile."""
-        # TODO: add multiprocessing - as it speeds up checks on server / herd massively
+        """Check validity of embedded Energy-Profiles."""
         return all(profile.check() for profile in self.energy_profiles)
+
+    def check_mp(self) -> bool:
+        """Check validity of embedded Energy-Profiles.
+
+        More than one process speeds up checking large environments. The calling
+        script then needs an `if __name__ == "__main__"`-guard.
+        """
+        from multiprocessing import Pool  # ruff: ignore[import-outside-top-level]
+
+        with Pool() as pool:
+            return all(pool.imap_unordered(EnergyProfile.check, self.energy_profiles))
