@@ -145,10 +145,12 @@ class EnergyProfile(ShpModel):
             return False
         return True
 
-    def exists(self) -> bool:
+    def exists(self, *, verbose: bool = False) -> bool:
         """Check if embedded file exists."""
-        # TODO: add option for verbose error / warning -> others models also
-        return self.data_path.exists()
+        found = self.data_path.exists()
+        if verbose and not found:
+            log.error(f"File not found! {self.data_path}")
+        return found
 
     @classmethod
     def derive_from_file(
@@ -415,9 +417,9 @@ class EnergyEnvironment(ContentModel):
         with (output_path / "eenv.yaml").open("w", encoding="utf-8") as file:
             ryaml.dump(file, content)
 
-    def exists(self) -> bool:
+    def exists(self, *, verbose: bool = False) -> bool:
         """Check if embedded files exists."""
-        return all(profile.exists() for profile in self.energy_profiles)
+        return all(profile.exists(verbose=verbose) for profile in self.energy_profiles)
 
     def check(self) -> bool:
         """Check validity of embedded Energy-Profiles."""

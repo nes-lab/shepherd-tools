@@ -207,7 +207,7 @@ class Firmware(ContentModel, title="Firmware of Target"):
         self.compare_hash(file_new)
         return file_new
 
-    def exists(self) -> bool:
+    def exists(self, *, verbose: bool = False) -> bool:
         """Check if embedded file exists."""
         if self.data_type in {FirmwareDType.path_hex, FirmwareDType.path_elf}:
             if not isinstance(self.data, Path):
@@ -215,7 +215,10 @@ class Firmware(ContentModel, title="Firmware of Target"):
                     f"Firmware.data is not a Path (but type-property claims so) -> {self.name}"
                 )
                 return False
-            return Path(self.data).exists()
+            found = Path(self.data).exists()
+            if verbose and not found:
+                log.error(f"File not found! {self.data}")
+            return found
         return True
 
     def check(self) -> bool:
