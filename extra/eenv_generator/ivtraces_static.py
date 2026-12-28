@@ -25,7 +25,7 @@ class Params(BaseModel):
     duration: int = 4 * 60 * 60
     chunk_size: int = 10_000_000
     # custom config below
-    voltages: set[float] = {3.0, 2.0, 1.0}
+    voltages: set[float] = {3.3, 3.0, 2.0, 1.0}
     currents: set[float] = {50e-3, 20e-3, 10e-3, 5e-3, 2e-3, 1e-3}
 
 
