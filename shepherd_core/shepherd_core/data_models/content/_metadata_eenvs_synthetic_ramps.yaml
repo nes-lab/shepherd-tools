@@ -1,0 +1,1800 @@
+- datatype: EnergyEnvironment
+  parameters:
+    id: 61570796
+    name: synthetic_ramps_down_3000mV_2000mV_50mV_10000ms_10mA
+    description: Repeating down-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 200 s (50 mV steps, each held for 10000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:12:44.933300'
+    updated_last: '2026-12-28T15:12:44.933307'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3000mV_2000mV_50mV_10000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.90000000000032
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.05
+      time_step_s: 10.0
+      ramp_duration_s: 200.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 219596548
+    name: synthetic_ramps_down_3000mV_2000mV_50mV_3000ms_10mA
+    description: Repeating down-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 60 s (50 mV steps, each held for 3000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:13:06.032734'
+    updated_last: '2026-12-28T15:13:06.032742'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3000mV_2000mV_50mV_3000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.9000000000004
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.05
+      time_step_s: 3.0
+      ramp_duration_s: 60.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 136737974
+    name: synthetic_ramps_down_3000mV_2000mV_50mV_1000ms_10mA
+    description: Repeating down-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 20 s (50 mV steps, each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:13:25.798124'
+    updated_last: '2026-12-28T15:13:25.798132'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3000mV_2000mV_50mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.8999999999966
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.05
+      time_step_s: 1.0
+      ramp_duration_s: 20.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 147793908
+    name: synthetic_ramps_down_3000mV_2000mV_10mV_1000ms_10mA
+    description: Repeating down-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 100 s (10 mV steps, each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:13:46.144047'
+    updated_last: '2026-12-28T15:13:46.144051'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3000mV_2000mV_10mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.18000000000056
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.01
+      time_step_s: 1.0
+      ramp_duration_s: 100.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 170028953
+    name: synthetic_ramps_down_3000mV_2000mV_10mV_300ms_10mA
+    description: Repeating down-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 30 s (10 mV steps, each held for 300 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:14:06.476102'
+    updated_last: '2026-12-28T15:14:06.476116'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3000mV_2000mV_10mV_300ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.18000000000448
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.01
+      time_step_s: 0.3
+      ramp_duration_s: 30.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 82770104
+    name: synthetic_ramps_down_3000mV_2000mV_10mV_100ms_10mA
+    description: Repeating down-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 10 s (10 mV steps, each held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:14:26.120670'
+    updated_last: '2026-12-28T15:14:26.120676'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3000mV_2000mV_10mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.18000000000062
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.01
+      time_step_s: 0.1
+      ramp_duration_s: 10.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 192183493
+    name: synthetic_ramps_down_3000mV_2000mV_1mV_100ms_10mA
+    description: Repeating down-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 100 s (1 mV steps, each held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:14:48.128217'
+    updated_last: '2026-12-28T15:14:48.128224'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3000mV_2000mV_1mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.01799999999993
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.001
+      time_step_s: 0.1
+      ramp_duration_s: 100.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 162377610
+    name: synthetic_ramps_down_3000mV_2000mV_1mV_30ms_10mA
+    description: Repeating down-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 30 s (1 mV steps, each held for 30 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:15:08.658372'
+    updated_last: '2026-12-28T15:15:08.658382'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3000mV_2000mV_1mV_30ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.01799999999993
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.001
+      time_step_s: 0.03
+      ramp_duration_s: 30.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 32959367
+    name: synthetic_ramps_down_3000mV_2000mV_1mV_10ms_10mA
+    description: Repeating down-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 10 s (1 mV steps, each held for 10 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:15:29.511249'
+    updated_last: '2026-12-28T15:15:29.511257'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3000mV_2000mV_1mV_10ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.01799999999999
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.001
+      time_step_s: 0.01
+      ramp_duration_s: 10.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 207366984
+    name: synthetic_ramps_down_3300mV_0mV_50mV_10000ms_10mA
+    description: Repeating down-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 660 s (50 mV steps, each held for 10000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:15:51.906308'
+    updated_last: '2026-12-28T15:15:51.906315'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3300mV_0mV_50mV_10000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3960.0
+      energy_Ws: 66.32999999999984
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.05
+      time_step_s: 10.0
+      ramp_duration_s: 660.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 204317560
+    name: synthetic_ramps_down_3300mV_0mV_50mV_3000ms_10mA
+    description: Repeating down-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 198 s (50 mV steps, each held for 3000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:16:13.747108'
+    updated_last: '2026-12-28T15:16:13.747117'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3300mV_0mV_50mV_3000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3762.0
+      energy_Ws: 63.01349999999996
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.05
+      time_step_s: 3.0
+      ramp_duration_s: 198.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 168131284
+    name: synthetic_ramps_down_3300mV_0mV_50mV_1000ms_10mA
+    description: Repeating down-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 66 s (50 mV steps, each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:16:34.363938'
+    updated_last: '2026-12-28T15:16:34.363945'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3300mV_0mV_50mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 60.80250000000018
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.05
+      time_step_s: 1.0
+      ramp_duration_s: 66.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 167422483
+    name: synthetic_ramps_down_3300mV_0mV_10mV_1000ms_10mA
+    description: Repeating down-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 330 s (10 mV steps, each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:16:55.161295'
+    updated_last: '2026-12-28T15:16:55.161306'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3300mV_0mV_10mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 60.07650000000047
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.01
+      time_step_s: 1.0
+      ramp_duration_s: 330.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 12373141
+    name: synthetic_ramps_down_3300mV_0mV_10mV_300ms_10mA
+    description: Repeating down-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 99 s (10 mV steps, each held for 300 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:17:15.878202'
+    updated_last: '2026-12-28T15:17:15.878209'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3300mV_0mV_10mV_300ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3663.0
+      energy_Ws: 60.622649999999894
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.01
+      time_step_s: 0.3
+      ramp_duration_s: 99.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 157146071
+    name: synthetic_ramps_down_3300mV_0mV_10mV_100ms_10mA
+    description: Repeating down-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 33 s (10 mV steps, each held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:17:36.911301'
+    updated_last: '2026-12-28T15:17:36.911309'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3300mV_0mV_10mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 60.07650000000009
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.01
+      time_step_s: 0.1
+      ramp_duration_s: 33.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 157531892
+    name: synthetic_ramps_down_3300mV_0mV_1mV_100ms_10mA
+    description: Repeating down-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 330 s (1 mV steps, each held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:17:57.740877'
+    updated_last: '2026-12-28T15:17:57.740885'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3300mV_0mV_1mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 59.91314999999995
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.001
+      time_step_s: 0.1
+      ramp_duration_s: 330.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 86548015
+    name: synthetic_ramps_down_3300mV_0mV_1mV_30ms_10mA
+    description: Repeating down-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 99 s (1 mV steps, each held for 30 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:18:18.587141'
+    updated_last: '2026-12-28T15:18:18.587148'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3300mV_0mV_1mV_30ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3663.0
+      energy_Ws: 60.457815000000004
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.001
+      time_step_s: 0.03
+      ramp_duration_s: 99.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 22269943
+    name: synthetic_ramps_down_3300mV_0mV_1mV_10ms_10mA
+    description: Repeating down-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 33 s (1 mV steps, each held for 10 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:18:40.649503'
+    updated_last: '2026-12-28T15:18:40.649511'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/down_3300mV_0mV_1mV_10ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 59.91315
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: down
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.001
+      time_step_s: 0.01
+      ramp_duration_s: 33.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 25044600
+    name: synthetic_ramps_up_3000mV_2000mV_50mV_10000ms_10mA
+    description: Repeating up-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 200 s (50 mV steps, each held for 10000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:19:01.880510'
+    updated_last: '2026-12-28T15:19:01.880518'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3000mV_2000mV_50mV_10000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.10000000000024
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.05
+      time_step_s: 10.0
+      ramp_duration_s: 200.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 260596614
+    name: synthetic_ramps_up_3000mV_2000mV_50mV_3000ms_10mA
+    description: Repeating up-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 60 s (50 mV steps, each held for 3000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:19:22.402352'
+    updated_last: '2026-12-28T15:19:22.402359'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3000mV_2000mV_50mV_3000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.0999999999994
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.05
+      time_step_s: 3.0
+      ramp_duration_s: 60.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 218359071
+    name: synthetic_ramps_up_3000mV_2000mV_50mV_1000ms_10mA
+    description: Repeating up-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 20 s (50 mV steps, each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:19:43.255109'
+    updated_last: '2026-12-28T15:19:43.255117'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3000mV_2000mV_50mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.09999999999835
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.05
+      time_step_s: 1.0
+      ramp_duration_s: 20.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 236397934
+    name: synthetic_ramps_up_3000mV_2000mV_10mV_1000ms_10mA
+    description: Repeating up-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 100 s (10 mV steps, each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:20:03.922446'
+    updated_last: '2026-12-28T15:20:03.922455'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3000mV_2000mV_10mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.82000000000036
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.01
+      time_step_s: 1.0
+      ramp_duration_s: 100.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 193516681
+    name: synthetic_ramps_up_3000mV_2000mV_10mV_300ms_10mA
+    description: Repeating up-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 30 s (10 mV steps, each held for 300 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:20:24.988154'
+    updated_last: '2026-12-28T15:20:24.988161'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3000mV_2000mV_10mV_300ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.81999999999826
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.01
+      time_step_s: 0.3
+      ramp_duration_s: 30.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 264304016
+    name: synthetic_ramps_up_3000mV_2000mV_10mV_100ms_10mA
+    description: Repeating up-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 10 s (10 mV steps, each held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:20:46.537247'
+    updated_last: '2026-12-28T15:20:46.537256'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3000mV_2000mV_10mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.81999999999897
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.01
+      time_step_s: 0.1
+      ramp_duration_s: 10.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 97918442
+    name: synthetic_ramps_up_3000mV_2000mV_1mV_100ms_10mA
+    description: Repeating up-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 100 s (1 mV steps, each held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:21:07.366359'
+    updated_last: '2026-12-28T15:21:07.366364'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3000mV_2000mV_1mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.98199999999999
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.001
+      time_step_s: 0.1
+      ramp_duration_s: 100.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 28419458
+    name: synthetic_ramps_up_3000mV_2000mV_1mV_30ms_10mA
+    description: Repeating up-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 30 s (1 mV steps, each held for 30 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:21:28.185618'
+    updated_last: '2026-12-28T15:21:28.185626'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3000mV_2000mV_1mV_30ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.98200000000008
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.001
+      time_step_s: 0.03
+      ramp_duration_s: 30.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 242338753
+    name: synthetic_ramps_up_3000mV_2000mV_1mV_10ms_10mA
+    description: Repeating up-ramps between 3.000 V and 2.000 V with constant current
+      of 0.010 A. A single ramp takes 10 s (1 mV steps, each held for 10 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:21:51.345099'
+    updated_last: '2026-12-28T15:21:51.345106'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3000mV_2000mV_1mV_10ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.98199999999999
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.001
+      time_step_s: 0.01
+      ramp_duration_s: 10.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 112190603
+    name: synthetic_ramps_up_3300mV_0mV_50mV_10000ms_10mA
+    description: Repeating up-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 660 s (50 mV steps, each held for 10000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:22:14.603918'
+    updated_last: '2026-12-28T15:22:14.603924'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3300mV_0mV_50mV_10000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3960.0
+      energy_Ws: 64.35000000000021
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.05
+      time_step_s: 10.0
+      ramp_duration_s: 660.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 287887
+    name: synthetic_ramps_up_3300mV_0mV_50mV_3000ms_10mA
+    description: Repeating up-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 198 s (50 mV steps, each held for 3000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:22:35.895478'
+    updated_last: '2026-12-28T15:22:35.895483'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3300mV_0mV_50mV_3000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3762.0
+      energy_Ws: 61.13250000000013
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.05
+      time_step_s: 3.0
+      ramp_duration_s: 198.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 249344969
+    name: synthetic_ramps_up_3300mV_0mV_50mV_1000ms_10mA
+    description: Repeating up-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 66 s (50 mV steps, each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:23:01.188360'
+    updated_last: '2026-12-28T15:23:01.188365'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3300mV_0mV_50mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 58.987500000000125
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.05
+      time_step_s: 1.0
+      ramp_duration_s: 66.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 174286818
+    name: synthetic_ramps_up_3300mV_0mV_10mV_1000ms_10mA
+    description: Repeating up-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 330 s (10 mV steps, each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:23:23.036920'
+    updated_last: '2026-12-28T15:23:23.036927'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3300mV_0mV_10mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 59.713500000000536
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.01
+      time_step_s: 1.0
+      ramp_duration_s: 330.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 16166843
+    name: synthetic_ramps_up_3300mV_0mV_10mV_300ms_10mA
+    description: Repeating up-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 99 s (10 mV steps, each held for 300 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:23:47.096272'
+    updated_last: '2026-12-28T15:23:47.096279'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3300mV_0mV_10mV_300ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3663.0
+      energy_Ws: 60.25635000000015
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.01
+      time_step_s: 0.3
+      ramp_duration_s: 99.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 96713231
+    name: synthetic_ramps_up_3300mV_0mV_10mV_100ms_10mA
+    description: Repeating up-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 33 s (10 mV steps, each held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:24:09.937105'
+    updated_last: '2026-12-28T15:24:09.937112'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3300mV_0mV_10mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 59.71350000000024
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.01
+      time_step_s: 0.1
+      ramp_duration_s: 33.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 256670946
+    name: synthetic_ramps_up_3300mV_0mV_1mV_100ms_10mA
+    description: Repeating up-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 330 s (1 mV steps, each held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:24:32.002465'
+    updated_last: '2026-12-28T15:24:32.002469'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3300mV_0mV_1mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 59.876850000000026
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.001
+      time_step_s: 0.1
+      ramp_duration_s: 330.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 226916326
+    name: synthetic_ramps_up_3300mV_0mV_1mV_30ms_10mA
+    description: Repeating up-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 99 s (1 mV steps, each held for 30 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:24:53.449136'
+    updated_last: '2026-12-28T15:24:53.449145'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3300mV_0mV_1mV_30ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3663.0
+      energy_Ws: 60.42118499999999
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.001
+      time_step_s: 0.03
+      ramp_duration_s: 99.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 53494250
+    name: synthetic_ramps_up_3300mV_0mV_1mV_10ms_10mA
+    description: Repeating up-ramps between 3.300 V and 0.000 V with constant current
+      of 0.010 A. A single ramp takes 33 s (1 mV steps, each held for 10 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:25:14.934597'
+    updated_last: '2026-12-28T15:25:14.934604'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/up_3300mV_0mV_1mV_10ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 59.87685000000001
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: up
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.001
+      time_step_s: 0.01
+      ramp_duration_s: 33.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 244058149
+    name: synthetic_ramps_alt_3000mV_2000mV_50mV_10000ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.000 V and 2.000
+      V with constant current of 0.010 A. A single ramp takes 200 s (50 mV steps,
+      each held for 10000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:25:38.393440'
+    updated_last: '2026-12-28T15:25:38.393450'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3000mV_2000mV_50mV_10000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.00000000000028
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.05
+      time_step_s: 10.0
+      ramp_duration_s: 200.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 177578486
+    name: synthetic_ramps_alt_3000mV_2000mV_50mV_3000ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.000 V and 2.000
+      V with constant current of 0.010 A. A single ramp takes 60 s (50 mV steps, each
+      held for 3000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:26:00.201587'
+    updated_last: '2026-12-28T15:26:00.201594'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3000mV_2000mV_50mV_3000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.99999999999999
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.05
+      time_step_s: 3.0
+      ramp_duration_s: 60.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 253611466
+    name: synthetic_ramps_alt_3000mV_2000mV_50mV_1000ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.000 V and 2.000
+      V with constant current of 0.010 A. A single ramp takes 20 s (50 mV steps, each
+      held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:26:23.022789'
+    updated_last: '2026-12-28T15:26:23.022796'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3000mV_2000mV_50mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.99999999999741
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.05
+      time_step_s: 1.0
+      ramp_duration_s: 20.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 198301634
+    name: synthetic_ramps_alt_3000mV_2000mV_10mV_1000ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.000 V and 2.000
+      V with constant current of 0.010 A. A single ramp takes 100 s (10 mV steps,
+      each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:26:45.216549'
+    updated_last: '2026-12-28T15:26:45.216558'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3000mV_2000mV_10mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.0000000000004
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.01
+      time_step_s: 1.0
+      ramp_duration_s: 100.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 86085109
+    name: synthetic_ramps_alt_3000mV_2000mV_10mV_300ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.000 V and 2.000
+      V with constant current of 0.010 A. A single ramp takes 30 s (10 mV steps, each
+      held for 300 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:27:06.551273'
+    updated_last: '2026-12-28T15:27:06.551280'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3000mV_2000mV_10mV_300ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.00000000000135
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.01
+      time_step_s: 0.3
+      ramp_duration_s: 30.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 205022605
+    name: synthetic_ramps_alt_3000mV_2000mV_10mV_100ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.000 V and 2.000
+      V with constant current of 0.010 A. A single ramp takes 10 s (10 mV steps, each
+      held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:27:28.016448'
+    updated_last: '2026-12-28T15:27:28.016454'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3000mV_2000mV_10mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.99999999999986
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.01
+      time_step_s: 0.1
+      ramp_duration_s: 10.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 261243236
+    name: synthetic_ramps_alt_3000mV_2000mV_1mV_100ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.000 V and 2.000
+      V with constant current of 0.010 A. A single ramp takes 100 s (1 mV steps, each
+      held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:27:53.841740'
+    updated_last: '2026-12-28T15:27:53.841749'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3000mV_2000mV_1mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.99999999999996
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.001
+      time_step_s: 0.1
+      ramp_duration_s: 100.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 164499296
+    name: synthetic_ramps_alt_3000mV_2000mV_1mV_30ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.000 V and 2.000
+      V with constant current of 0.010 A. A single ramp takes 30 s (1 mV steps, each
+      held for 30 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:28:28.212910'
+    updated_last: '2026-12-28T15:28:28.212916'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3000mV_2000mV_1mV_30ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 90.00000000000001
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.001
+      time_step_s: 0.03
+      ramp_duration_s: 30.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 116740846
+    name: synthetic_ramps_alt_3000mV_2000mV_1mV_10ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.000 V and 2.000
+      V with constant current of 0.010 A. A single ramp takes 10 s (1 mV steps, each
+      held for 10 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:28:55.424804'
+    updated_last: '2026-12-28T15:28:55.424809'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3000mV_2000mV_1mV_10ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3600.0
+      energy_Ws: 89.99999999999999
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.0
+      voltage_min_V: 2.0
+      voltage_step_V: 0.001
+      time_step_s: 0.01
+      ramp_duration_s: 10.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 149159995
+    name: synthetic_ramps_alt_3300mV_0mV_50mV_10000ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.300 V and 0.000
+      V with constant current of 0.010 A. A single ramp takes 660 s (50 mV steps,
+      each held for 10000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:29:20.531395'
+    updated_last: '2026-12-28T15:29:20.531403'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3300mV_0mV_50mV_10000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3960.0
+      energy_Ws: 65.34000000000003
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.05
+      time_step_s: 10.0
+      ramp_duration_s: 660.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 161206422
+    name: synthetic_ramps_alt_3300mV_0mV_50mV_3000ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.300 V and 0.000
+      V with constant current of 0.010 A. A single ramp takes 198 s (50 mV steps,
+      each held for 3000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:29:45.910354'
+    updated_last: '2026-12-28T15:29:45.910362'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3300mV_0mV_50mV_3000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3960.0
+      energy_Ws: 65.33999999999996
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.05
+      time_step_s: 3.0
+      ramp_duration_s: 198.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 217076529
+    name: synthetic_ramps_alt_3300mV_0mV_50mV_1000ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.300 V and 0.000
+      V with constant current of 0.010 A. A single ramp takes 66 s (50 mV steps, each
+      held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:30:08.676335'
+    updated_last: '2026-12-28T15:30:08.676342'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3300mV_0mV_50mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3696.0
+      energy_Ws: 60.98399999999987
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.05
+      time_step_s: 1.0
+      ramp_duration_s: 66.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 126265417
+    name: synthetic_ramps_alt_3300mV_0mV_10mV_1000ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.300 V and 0.000
+      V with constant current of 0.010 A. A single ramp takes 330 s (10 mV steps,
+      each held for 1000 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:30:32.628084'
+    updated_last: '2026-12-28T15:30:32.628090'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3300mV_0mV_10mV_1000ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3960.0
+      energy_Ws: 65.34000000000053
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.01
+      time_step_s: 1.0
+      ramp_duration_s: 330.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 240529718
+    name: synthetic_ramps_alt_3300mV_0mV_10mV_300ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.300 V and 0.000
+      V with constant current of 0.010 A. A single ramp takes 99 s (10 mV steps, each
+      held for 300 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:30:57.258014'
+    updated_last: '2026-12-28T15:30:57.258019'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3300mV_0mV_10mV_300ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3762.0
+      energy_Ws: 62.07300000000017
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.01
+      time_step_s: 0.3
+      ramp_duration_s: 99.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 60154485
+    name: synthetic_ramps_alt_3300mV_0mV_10mV_100ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.300 V and 0.000
+      V with constant current of 0.010 A. A single ramp takes 33 s (10 mV steps, each
+      held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:31:23.447526'
+    updated_last: '2026-12-28T15:31:23.447532'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3300mV_0mV_10mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 59.89500000000015
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.01
+      time_step_s: 0.1
+      ramp_duration_s: 33.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 99419060
+    name: synthetic_ramps_alt_3300mV_0mV_1mV_100ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.300 V and 0.000
+      V with constant current of 0.010 A. A single ramp takes 330 s (1 mV steps, each
+      held for 100 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:31:50.458954'
+    updated_last: '2026-12-28T15:31:50.458960'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3300mV_0mV_1mV_100ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3960.0
+      energy_Ws: 65.33999999999999
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.001
+      time_step_s: 0.1
+      ramp_duration_s: 330.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 233839742
+    name: synthetic_ramps_alt_3300mV_0mV_1mV_30ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.300 V and 0.000
+      V with constant current of 0.010 A. A single ramp takes 99 s (1 mV steps, each
+      held for 30 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:32:15.575241'
+    updated_last: '2026-12-28T15:32:15.575248'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3300mV_0mV_1mV_30ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3762.0
+      energy_Ws: 62.07299999999998
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.001
+      time_step_s: 0.03
+      ramp_duration_s: 99.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 71896414
+    name: synthetic_ramps_alt_3300mV_0mV_1mV_10ms_10mA
+    description: Alternating down- and up-ramps (down first) between 3.300 V and 0.000
+      V with constant current of 0.010 A. A single ramp takes 33 s (1 mV steps, each
+      held for 10 ms).
+    comment: created with extra\eenv_generator\ivtraces_ramps.py
+    created: '2026-12-28T15:32:37.652664'
+    updated_last: '2026-12-28T15:32:37.652673'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_ramps/alt_3300mV_0mV_1mV_10ms_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 3630.0
+      energy_Ws: 59.894999999999996
+      valid: true
+      repetitions_ok: true
+    metadata:
+      direction: alt
+      voltage_max_V: 3.3
+      voltage_min_V: 0.0
+      voltage_step_V: 0.001
+      time_step_s: 0.01
+      ramp_duration_s: 33.0
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []

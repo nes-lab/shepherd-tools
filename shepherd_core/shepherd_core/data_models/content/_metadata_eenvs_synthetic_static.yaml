@@ -1,5 +1,167 @@
 - datatype: EnergyEnvironment
   parameters:
+    id: 119255299
+    name: synthetic_static_3300mV_50mA
+    description: Virtual Bench Power Supply, 3.300 V, 0.050 A
+    comment: created with extra\eenv_generator\ivtraces_static.py
+    created: '2026-12-28T14:33:27.015497'
+    updated_last: '2026-12-28T14:33:27.015506'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3300mV_50mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 14400.0
+      energy_Ws: 2375.999999999756
+      valid: true
+      repetitions_ok: true
+    metadata:
+      voltage_V: 3.3
+      current_A: 0.05
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 22546617
+    name: synthetic_static_3300mV_10mA
+    description: Virtual Bench Power Supply, 3.300 V, 0.010 A
+    comment: created with extra\eenv_generator\ivtraces_static.py
+    created: '2026-12-28T14:34:13.385517'
+    updated_last: '2026-12-28T14:34:13.385526'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3300mV_10mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 14400.0
+      energy_Ws: 475.199999999919
+      valid: true
+      repetitions_ok: true
+    metadata:
+      voltage_V: 3.3
+      current_A: 0.01
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 172540825
+    name: synthetic_static_3300mV_5mA
+    description: Virtual Bench Power Supply, 3.300 V, 0.005 A
+    comment: created with extra\eenv_generator\ivtraces_static.py
+    created: '2026-12-28T14:35:11.018544'
+    updated_last: '2026-12-28T14:35:11.018553'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3300mV_5mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 14400.0
+      energy_Ws: 237.5999999999595
+      valid: true
+      repetitions_ok: true
+    metadata:
+      voltage_V: 3.3
+      current_A: 0.005
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 104201262
+    name: synthetic_static_3300mV_20mA
+    description: Virtual Bench Power Supply, 3.300 V, 0.020 A
+    comment: created with extra\eenv_generator\ivtraces_static.py
+    created: '2026-12-28T14:36:15.845903'
+    updated_last: '2026-12-28T14:36:15.845912'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3300mV_20mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 14400.0
+      energy_Ws: 950.399999999838
+      valid: true
+      repetitions_ok: true
+    metadata:
+      voltage_V: 3.3
+      current_A: 0.02
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 112386936
+    name: synthetic_static_3300mV_2mA
+    description: Virtual Bench Power Supply, 3.300 V, 0.002 A
+    comment: created with extra\eenv_generator\ivtraces_static.py
+    created: '2026-12-28T14:37:03.619638'
+    updated_last: '2026-12-28T14:37:03.619643'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3300mV_2mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 14400.0
+      energy_Ws: 95.0399999999894
+      valid: true
+      repetitions_ok: true
+    metadata:
+      voltage_V: 3.3
+      current_A: 0.002
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
+    id: 226405672
+    name: synthetic_static_3300mV_1mA
+    description: Virtual Bench Power Supply, 3.300 V, 0.001 A
+    comment: created with extra\eenv_generator\ivtraces_static.py
+    created: '2026-12-28T14:38:00.271432'
+    updated_last: '2026-12-28T14:38:00.271442'
+    owner: Ingmar
+    group: NES_Lab
+    visible2group: true
+    visible2all: true
+    sw_ver: 2026.12.2
+    energy_profiles:
+    - data_path: /var/shepherd/content/eenv/nes_lab/synthetic_static/3300mV_1mA.h5
+      data_type: ivsample
+      data_2_copy: false
+      duration: 14400.0
+      energy_Ws: 47.5199999999947
+      valid: true
+      repetitions_ok: true
+    metadata:
+      voltage_V: 3.3
+      current_A: 0.001
+    rescale_factor: 1.0
+    time_start_offset: 0
+    modifications: []
+- datatype: EnergyEnvironment
+  parameters:
     id: 453951115104139114
     name: synthetic_static_1000mV_50mA
     description: Virtual Bench Power Supply, 1.000 V, 0.050 A

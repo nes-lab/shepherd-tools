@@ -2,14 +2,14 @@
 
 ## v2026.12.3 unreleased
 
-Core-Lib
+### Core-Lib
 
 - content.name can now be up to 60 chars (from 50)
 - fix sheep-compat of core-reader & -writer
 - add multiprocessing to the slowest model.check() -> to avoid drawbacks it was implemented in .check_mp()
 - add verbose mode to model.exists()
 
-EEnvs
+### EEnvs
 
 - add eenv-generator for voltage-ramps
 - speed up eenv-generators for on-off-markov and multivariate-random-walk
