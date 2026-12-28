@@ -10,6 +10,7 @@ Exit-code: 0 = identical, 1 = differences found, 2 = wrong usage
 """
 
 import sys
+from multiprocessing import Pool
 from pathlib import Path
 
 import h5py
@@ -74,6 +75,15 @@ def compare_files(file_a: Path, file_b: Path) -> tuple[list[str], list[str]]:
     return diffs, notes
 
 
+def compare_sub_path(sub_path: Path) -> tuple[Path, list[str], list[str], str | None]:
+    """Compare one file-pair in a worker-process, errors are returned as text."""
+    try:
+        diffs, notes = compare_files(path_dir_a / sub_path, path_dir_b / sub_path)
+    except Exception as xcp:  # ruff: ignore[catch-exception-or-base-exception]
+        return sub_path, [], [], f"{type(xcp).__name__}: {xcp}"
+    return sub_path, diffs, notes, None
+
+
 if __name__ == "__main__":
     files_a = find_files(path_dir_a)
     files_b = find_files(path_dir_b)
@@ -91,21 +101,28 @@ if __name__ == "__main__":
     common = sorted(files_a & files_b)
 
     n_match = n_differ = n_error = 0
-    for sub_path in tqdm(common, desc="comparing", unit="file", leave=False):
-        try:
-            diffs, notes = compare_files(path_dir_a / sub_path, path_dir_b / sub_path)
-        except Exception as xcp:  # ruff: ignore[catch-exception-or-base-exception]
-            n_error += 1
-            tqdm.write(f"ERROR   {sub_path.as_posix()}\n\t{type(xcp).__name__}: {xcp}")
-            continue
-        if diffs:
-            n_differ += 1
-        else:
-            n_match += 1
-        if diffs or notes:
-            status = "DIFFER" if diffs else "MATCH "
-            details = "".join(f"\n\t{line}" for line in diffs + notes)
-            tqdm.write(f"{status}  {sub_path.as_posix()}{details}")
+    with Pool() as pool:
+        # imap() keeps the order of the files
+        results = tqdm(
+            pool.imap(compare_sub_path, common),
+            total=len(common),
+            desc="comparing",
+            unit="file",
+            leave=False,
+        )
+        for sub_path, diffs, notes, error in results:
+            if error is not None:
+                n_error += 1
+                tqdm.write(f"ERROR   {sub_path.as_posix()}\n\t{error}")
+                continue
+            if diffs:
+                n_differ += 1
+            else:
+                n_match += 1
+            if diffs or notes:
+                status = "DIFFER" if diffs else "MATCH "
+                details = "".join(f"\n\t{line}" for line in diffs + notes)
+                tqdm.write(f"{status}  {sub_path.as_posix()}{details}")
 
     log.info(
         f"\n{len(common)} common files: {n_match} match, {n_differ} differ, {n_error} unreadable"
