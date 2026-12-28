@@ -14,10 +14,10 @@ from pathlib import Path
 
 import h5py
 import numpy as np
+from shepherd_core.logger import log
 from tqdm import tqdm
 
 from shepherd_core import Reader
-from shepherd_core.logger import log
 
 path_dir_a = Path(r"G:\# neslab-nova-data\nes_lab_2026_12_28")
 path_dir_b = Path(r"G:\# neslab-nova-data\nes_lab_2026_12_06")
@@ -108,6 +108,7 @@ if __name__ == "__main__":
             tqdm.write(f"{status}  {sub_path.as_posix()}{details}")
 
     log.info(
-        f"\n{len(common)} common files: {n_match} match, {n_differ} differ, {n_error} unreadable")
+        f"\n{len(common)} common files: {n_match} match, {n_differ} differ, {n_error} unreadable"
+    )
 
     sys.exit(int(bool(n_differ or n_error or only_a or only_b)))
