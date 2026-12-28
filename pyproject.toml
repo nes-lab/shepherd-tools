@@ -55,7 +55,7 @@ missing-argument = "ignore"
 [tool.codespell]
 builtin = "clear,rare,informal,usage,code,en-GB_to_en-US"
 # skip =
-ignore-words-list = "astroid,ws,arange,fram"
+ignore-words-list = "astroid,ws,arange,fram,deque"
 check-filenames = true
 check-hidden = true
 
