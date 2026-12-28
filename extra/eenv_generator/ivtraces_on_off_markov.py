@@ -19,6 +19,7 @@ from shepherd_core.data_models.content import EnergyProfile
 from shepherd_core.data_models.content.enum_datatypes import EnergyDType
 from shepherd_core.logger import log
 from tqdm.auto import tqdm
+from typing_extensions import deprecated
 
 
 class Params(BaseModel):
@@ -65,6 +66,8 @@ class RndIndepPatternGenerator(EEnvGenerator):
         avg_on_steps = avg_on_duration / self.STEP_WIDTH
         p2 = 1.0 - (1.0 / avg_on_steps)
         p1 = avg_duty_cycle * (1 - p2) / (1 - avg_duty_cycle)
+        if p1 > p2:
+            raise ValueError("On-duration is too short for the requested duty cycle")
         self.transition_probs = np.array([p1, p2])
 
         # Start at off
@@ -72,7 +75,8 @@ class RndIndepPatternGenerator(EEnvGenerator):
         self.on_voltage = on_voltage
         self.on_current = on_current
 
-    def generate_random_pattern(self, count: int) -> np.ndarray:
+    @deprecated("Slower due to iterating over samples (instead of vectorizing)")
+    def generate_random_pattern_v1(self, count: int) -> np.ndarray:
         samples = np.zeros((count, self.node_count))
         # Pre-Generate random matrix (steps x nodes)
         random = self.rnd_gen.random((count, self.node_count))
@@ -90,6 +94,30 @@ class RndIndepPatternGenerator(EEnvGenerator):
 
         # Save last states for next chunk
         self.states = last_states
+
+        return samples
+
+    def generate_random_pattern(self, count: int) -> np.ndarray:
+        # Pre-Generate random matrix (steps x nodes)
+        random = self.rnd_gen.random((count, self.node_count))
+        samples = np.empty((count, self.node_count))
+
+        # The next state is on if random < p[last_state]. With p_off_on <= p_on_on this means:
+        #   random < p_off_on   -> always on
+        #   random >= p_on_on   -> always off
+        #   in between          -> keep last state
+        # So only the deciding steps are needed, the gaps are filled with the previous state.
+        p_off_on, p_on_on = self.transition_probs
+        for node in range(self.node_count):
+            rnd = random[:, node]
+            deciding = np.flatnonzero((rnd < p_off_on) | (rnd >= p_on_on))
+            # Start from last state (from last chunk)
+            states = np.concatenate(([self.states[node]], rnd[deciding] < p_off_on))
+            lengths = np.diff(deciding, prepend=0, append=count)
+            samples[:, node] = np.repeat(states, lengths)
+
+        # Save last states for next chunk
+        self.states = samples[-1].copy()
 
         return samples
 
