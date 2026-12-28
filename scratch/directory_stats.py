@@ -1,12 +1,12 @@
+"""Generate metadata-stats for an eenv-directory."""
+
 from pathlib import Path
 
 import h5py
 
 from shepherd_core import Reader
 
-# path: Path = Path(r"G:\# neslab-nova-data")
-# path: Path = Path(r"G:\# neslab-nova-data\synth_v6")
-path: Path = Path(r"G:\# neslab-eh-data")
+path: Path = Path(r"G:\# neslab-nova-data\nes_lab_2026_12_28")
 is_shepherd = False
 
 for path_dir in path.iterdir():
