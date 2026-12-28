@@ -46,15 +46,12 @@ def create_meta_data() -> None:
 
     Combines data from hdf5-files itself and manually added descriptive data.
     """
-    process_mp(
-        worker_cfgs=[
-            (meta_static, {}),
-            (meta_ramps, {}),
-            (meta_onwindow, {}),
-            (meta_onpattern, {}),
-            (meta_random_walk, {}),
-        ]
-    )
+    # deliberately called in sequence as each one is MP internally
+    meta_static()
+    meta_ramps()
+    meta_onwindow()
+    meta_onpattern()
+    meta_random_walk()
 
 
 if __name__ == "__main__":

@@ -2,7 +2,9 @@
 
 import math
 from collections.abc import Callable
+from functools import partial
 from itertools import product
+from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +18,7 @@ from shepherd_core.data_models.base.wrapper import Wrapper
 from shepherd_core.data_models.content import EnergyEnvironment
 from shepherd_core.data_models.content import EnergyProfile
 from shepherd_core.data_models.content.enum_datatypes import EnergyDType
+from tqdm.auto import tqdm
 
 
 class Params(BaseModel):
@@ -173,6 +176,7 @@ def create_meta_data(params: Params = params_default) -> None:
     """Generate a YAML containing the metadata for the dataset.
 
     Combines data from hdf5-files itself and manually added descriptive data.
+    Only the expensive file-analysis runs in the process-pool.
     """
     folder_path = params.root_path / params.dir_name
     descriptions = {
@@ -180,17 +184,30 @@ def create_meta_data(params: Params = params_default) -> None:
         "up": "Repeating up-ramps",
         "alt": "Alternating down- and up-ramps (down first)",
     }
+    variants = get_variants(params)
+    file_paths = [folder_path / f"{name_ds}.h5" for name_ds, _, _ in variants]
+    with Pool() as pool:
+        # imap() yields results in the order of file_paths
+        bar_eprofiles = tqdm(
+            pool.imap(partial(EnergyProfile.derive_from_file, repetition_ok=True), file_paths),
+            total=len(file_paths),
+            desc="environment",
+            unit="n",
+            mininterval=1,
+        )
+        eprofiles: list[EnergyProfile] = list(bar_eprofiles)
+
     wraps = []
-    for name_ds, _, metadata in get_variants(params):
-        file_path = folder_path / f"{name_ds}.h5"
-        epro = EnergyProfile.derive_from_file(file_path, repetition_ok=True)
+    for (name_ds, _, metadata), file_path, eprofile in zip(
+        variants, file_paths, eprofiles, strict=True
+    ):
         data_update = {
             # pretend data is available on server already (will be copied)
             "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
             / file_path.relative_to(params.root_path),
             "data_2_copy": False,
         }
-        epro = epro.model_copy(deep=True, update=data_update)
+        epro = eprofile.model_copy(deep=True, update=data_update)
 
         eenv = EnergyEnvironment(
             name=f"{params.dir_name}_{name_ds}",

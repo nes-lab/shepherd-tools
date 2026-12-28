@@ -9,6 +9,7 @@ import math
 import signal
 from collections.abc import Callable
 from multiprocessing import Pipe
+from multiprocessing import Pool
 from multiprocessing import Process
 from multiprocessing import cpu_count
 from multiprocessing.connection import PipeConnection
@@ -31,6 +32,7 @@ from shepherd_core.data_models.content import EnergyEnvironment
 from shepherd_core.data_models.content import EnergyProfile
 from shepherd_core.data_models.content.enum_datatypes import EnergyDType
 from shepherd_core.logger import log
+from tqdm.auto import tqdm
 
 
 class Params(BaseModel):
@@ -418,23 +420,34 @@ def create_meta_data(params: Params = params_default) -> None:
     """Generate a YAML containing the metadata for the dataset.
 
     Combines data from hdf5-files itself and manually added descriptive data.
+    Only the expensive file-analysis runs in the process-pool.
     """
     wraps = []
 
     folder_path = params.root_path / params.dir_name
     name_ds = f"solar_{SDMNoRP.KXOB201K04F().name}"
 
+    file_paths = [
+        folder_path / name_ds / f"node{node_idx:03d}.h5" for node_idx in range(params.node_count)
+    ]
     eprofiles: list[EnergyProfile] = []
-    for node_idx in range(params.node_count):
-        file_path = folder_path / name_ds / f"node{node_idx:03d}.h5"
-        epro = EnergyProfile.derive_from_file(file_path)
-        data_update = {
-            # pretend data is available on server already (will be copied)
-            "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
-            / file_path.relative_to(params.root_path),
-            "data_2_copy": False,
-        }
-        eprofiles.append(epro.model_copy(deep=True, update=data_update))
+    with Pool() as pool:
+        # imap() yields results in the order of file_paths
+        bar_eprofiles = tqdm(
+            pool.imap(EnergyProfile.derive_from_file, file_paths),
+            total=len(file_paths),
+            desc="nodes",
+            unit="n",
+            mininterval=1,
+        )
+        for file_path, eprofile in zip(file_paths, bar_eprofiles, strict=True):
+            data_update = {
+                # pretend data is available on server already (will be copied)
+                "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
+                / file_path.relative_to(params.root_path),
+                "data_2_copy": False,
+            }
+            eprofiles.append(eprofile.model_copy(deep=True, update=data_update))
 
     eenv = EnergyEnvironment(
         name=f"{params.dir_name}_solar",

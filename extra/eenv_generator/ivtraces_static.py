@@ -1,7 +1,9 @@
 """Generator for static Energy-Environments."""
 
 from collections.abc import Callable
+from functools import partial
 from itertools import product
+from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +17,7 @@ from shepherd_core.data_models.base.wrapper import Wrapper
 from shepherd_core.data_models.content import EnergyEnvironment
 from shepherd_core.data_models.content import EnergyProfile
 from shepherd_core.data_models.content.enum_datatypes import EnergyDType
+from tqdm.auto import tqdm
 
 
 class Params(BaseModel):
@@ -79,23 +82,39 @@ def create_meta_data(params: Params = params_default) -> None:
     """Generate a YAML containing the metadata for the dataset.
 
     Combines data from hdf5-files itself and manually added descriptive data.
+    Only the expensive file-analysis runs in the process-pool.
     """
     folder_path = params.root_path / params.dir_name
+    combinations = list(product(params.voltages, params.currents))
+    file_paths = [
+        folder_path / f"{round(voltage * 1000.0)}mV_{round(current * 1000.0)}mA.h5"
+        for voltage, current in combinations
+    ]
+    with Pool() as pool:
+        # imap() yields results in the order of file_paths
+        bar_eprofiles = tqdm(
+            pool.imap(partial(EnergyProfile.derive_from_file, repetition_ok=True), file_paths),
+            total=len(file_paths),
+            desc="environment",
+            unit="n",
+            mininterval=1,
+        )
+        eprofiles: list[EnergyProfile] = list(bar_eprofiles)
+
     wraps = []
-    for voltage, current in product(params.voltages, params.currents):
-        name_ds = f"{round(voltage * 1000.0)}mV_{round(current * 1000.0)}mA"
-        file_path = folder_path / f"{name_ds}.h5"
-        epro = EnergyProfile.derive_from_file(file_path, repetition_ok=True)
+    for (voltage, current), file_path, eprofile in zip(
+        combinations, file_paths, eprofiles, strict=True
+    ):
         data_update = {
             # pretend data is available on server already (will be copied)
             "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
             / file_path.relative_to(params.root_path),
             "data_2_copy": False,
         }
-        epro = epro.model_copy(deep=True, update=data_update)
+        epro = eprofile.model_copy(deep=True, update=data_update)
 
         eenv = EnergyEnvironment(
-            name=f"{params.dir_name}_{name_ds}",
+            name=f"{params.dir_name}_{file_path.stem}",
             description=f"Virtual Bench Power Supply, {voltage:.3f} V, {current:.3f} A",
             comment=f"created with {path_file.relative_to(path_file.parents[2])}",
             energy_profiles=[epro],
