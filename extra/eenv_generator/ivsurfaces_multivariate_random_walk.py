@@ -6,9 +6,12 @@ Note: the random walk is okay for short-term traces,
 """
 
 import math
+import signal
 from collections.abc import Callable
-from multiprocessing import Pool
+from multiprocessing import Pipe
+from multiprocessing import Process
 from multiprocessing import cpu_count
+from multiprocessing.connection import PipeConnection
 from pathlib import Path
 from typing import Any
 from typing import Self
@@ -162,21 +165,26 @@ class SDMNoRP:
         self.dI_SCdgg_stc = self.I_SC_stc * (1 + self.dI_SCdt * (t - self.T_stc))
         # ---
 
-    def get_i(self, V: float, V_OC: float) -> float:
+    def get_i(self, V: np.ndarray, V_OC: np.ndarray) -> np.ndarray:
+        """Calculate terminal currents for terminal voltages and O-C voltages (element-wise).
+
+        Note: keep the order of operations, even the redundant ones (exp -> log).
+              Otherwise, rounding differs and datasets are not reproducible anymore.
+        """
         # Get required g/g_stc to reach the specified v_oc
         # Derived from Equation 5
-        gg_stc = math.exp((V_OC - self.V_OC_stcg) * self.mn)
+        gg_stc = np.exp((V_OC - self.V_OC_stcg) * self.mn)
 
         # Get model parameters
         # Equation 4
         I_SC = gg_stc * self.dI_SCdgg_stc
         # Equation 5
         # mod: prevent div0 in eq6
-        V_OC = max(0.001, self.V_OC_stcg + math.log(gg_stc) / self.mn)
+        V_OC = np.maximum(0.001, self.V_OC_stcg + np.log(gg_stc) / self.mn)
         # Equation 3
         I_ph = I_SC
         # Equation 6
-        I_0 = I_SC / (math.exp(self.mn * V_OC) - 1)
+        I_0 = I_SC / (np.exp(self.mn * V_OC) - 1)
 
         # Calculate current using lambert-w function
         #
@@ -187,11 +195,10 @@ class SDMNoRP:
         #     i_0 != 0; otherwise the diodes in the SDM becomes meaningless
         #     mn != 0; true since q != 0
         #     r_s != 0; otherwise we have SDM without series resistance
-        tmp1 = I_0 * self.mn * self.r_s * math.exp(self.mn * (I_ph * self.r_s + I_0 * self.r_s + V))
+        tmp1 = I_0 * self.mn * self.r_s * np.exp(self.mn * (I_ph * self.r_s + I_0 * self.r_s + V))
         tmp2 = lambertw(tmp1)
-        if tmp2.imag != 0:
-            msg = f"Lambert-W result is not a real number: W({tmp1}) = {tmp2}"
-            raise RuntimeError(msg)
+        if np.any(tmp2.imag != 0):
+            raise RuntimeError("Lambert-W result is not a real number")
         return -tmp2.real / (self.mn * self.r_s) + I_ph + I_0
 
     @classmethod
@@ -253,6 +260,9 @@ class MultivarRndWalk(EEnvGenerator):
         self.states = np.full(node_count, 0.5)
         self.ramp_offset = 0
 
+        # Storage-workers receive their pattern from the main process
+        self.pattern_source: PipeConnection | None = None
+
     @staticmethod
     def gen_covariance_matrix(dim: int, variance: float, correlation: float) -> np.ndarray:
         """Generate a covariance matrix (dim x dim) with the given variance and correlation."""
@@ -271,17 +281,6 @@ class MultivarRndWalk(EEnvGenerator):
         self.states = samples[count - 1]
 
         return samples
-
-    @staticmethod
-    def generate_node_surface(
-        params: tuple[SDMNoRP, np.ndarray, np.ndarray],
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Generate an I-V surface from terminal voltages and O-C voltages."""
-        (pv, Vs, V_OCs) = params
-        cs = np.zeros(len(Vs))
-        for j in range(len(Vs)):
-            cs[j] = pv.get_i(V=Vs[j], V_OC=V_OCs[j])
-        return Vs, cs
 
     def generate_iv_pairs(self, count: int) -> list[tuple[np.ndarray, np.ndarray]]:
         # Generate a single voltage ramp
@@ -303,15 +302,69 @@ class MultivarRndWalk(EEnvGenerator):
         self.ramp_offset = end % self.ramp_width
 
         # Generate O-C voltage series. Generate pattern and scale to range(v_oc_min, v_oc_max)
-        pattern = self.generate_random_pattern(count)
+        if self.pattern_source is None:
+            pattern = self.generate_random_pattern(count)
+        else:
+            pattern = self.pattern_source.recv()
         V_OCs = self.V_OC_min + (self.V_OC_max - self.V_OC_min) * pattern
 
-        # Generate current curves for the nodes in parallel
-        pool = Pool(cpu_count())
-        return pool.map(
-            self.generate_node_surface,
-            [(self.pv, Vs, V_OCs[::, i]) for i in range(self.node_count)],
-        )
+        return [(Vs, self.pv.get_i(V=Vs, V_OC=V_OCs[::, i])) for i in range(V_OCs.shape[1])]
+
+    def store_nodes(
+        self,
+        pattern_source: PipeConnection,
+        file_paths: list[Path],
+        duration: float,
+        chunk_size: int,
+    ) -> None:
+        """Calculate & store surfaces for a subset of nodes (runs in its own process)."""
+        # main process handles interrupts and terminates this process
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        self.pattern_source = pattern_source
+        self.show_progress = False
+        super().generate_h5_files(file_paths, duration, chunk_size)
+
+    def generate_h5_files(self, file_paths: list[Path], duration: float, chunk_size: int) -> None:
+        """Create files for all nodes in parallel.
+
+        The random walk is sequential and couples all nodes, so it stays in this process.
+        The expensive part (PV-model, compression) is distributed to workers.
+        """
+        if any(file.exists() for file in file_paths):
+            log.info("File(s) exists. Skipping generating h5 files.")
+            return
+        for folder in {path.parent for path in file_paths}:
+            folder.mkdir(parents=True, exist_ok=True)
+
+        worker_count = min(len(file_paths), cpu_count())
+        workers: list[tuple[Process, PipeConnection]] = []
+        try:
+            for i in range(worker_count):
+                source, sink = Pipe(duplex=False)
+                process = Process(
+                    target=self.store_nodes,
+                    args=(source, file_paths[i::worker_count], duration, chunk_size),
+                    daemon=True,
+                )
+                process.start()
+                source.close()
+                workers.append((process, sink))
+
+            for times in self.iter_chunk_times(duration, chunk_size):
+                pattern = self.generate_random_pattern(len(times))
+                # Note: send() blocks until the worker is ready, this limits RAM-usage
+                for i, (_, sink) in enumerate(workers):
+                    sink.send(pattern[::, i::worker_count])
+
+            for process, _ in workers:
+                process.join()
+            if any(process.exitcode != 0 for process, _ in workers):
+                raise RuntimeError("Storing nodes failed, files are incomplete")
+        finally:
+            for process, sink in workers:
+                sink.close()
+                process.terminate()
+                process.join()
 
 
 def get_worker_configs(

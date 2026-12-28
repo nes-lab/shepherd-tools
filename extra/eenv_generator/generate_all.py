@@ -30,7 +30,7 @@ def get_config_for_workers() -> list[tuple[Callable, dict[str, Any]]]:
     callable function and a dict with its arguments.
     """
     cfgs: list[tuple[Callable, dict[str, Any]]] = [
-        # get_cfgs_random_walk, # see below
+        # get_configs_random_walk, # see below
         *get_configs_static(),
         *get_configs_onwindow(),
         *get_configs_onpattern(),
