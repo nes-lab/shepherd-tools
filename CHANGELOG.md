@@ -1,6 +1,10 @@
 # History of Changes
 
-## v2026.12.3 unreleased
+## v2026.12.4 unreleased
+
+- bump ver
+
+## v2026.12.3
 
 ### Core-Lib
 
