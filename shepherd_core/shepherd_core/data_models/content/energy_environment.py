@@ -107,16 +107,12 @@ class EnergyProfile(ShpModel):
         shutil.copy(self.data_path, file_path)
         return self.model_copy(deep=True, update={"data_path": file_path})
 
-    def check(self) -> bool:
+    def check(self, *, full: bool = True) -> bool:
         """Check validity of Energy-Profile.
 
         Path must exist, be a file, be shepherd-hdf5-format.
         """
-        if not self.data_path.exists():
-            log.error(f"EnergyProfile does not exist in '{self.data_path}'.")
-            return False
-        if not self.data_path.is_file():
-            log.error(f"EnergyProfile is not a file ({self.data_path}).")
+        if not self.exists():
             return False
         try:
             with Reader(self.data_path, verbose=False) as reader:
@@ -132,14 +128,21 @@ class EnergyProfile(ShpModel):
                         f"({reader.is_valid()} in {self.data_path})."
                     )
                     return False
-                file_energy = reader.energy()
-                if abs(self.energy_Ws / file_energy - 1) >= 1e-9:
-                    # ⤷ needed error-margin because result may vary ~ 1e-16
-                    log.error(
-                        "EnergyProfiles max energy does not match file "
-                        f"({self.energy_Ws} vs {file_energy} in {self.data_path})."
-                    )
-                    return False
+
+                # actually read data
+                _ = reader.ds_current[reader.samples_n - 1]
+                _ = reader.ds_voltage[reader.samples_n - 1]
+
+                # computational demanding -> optional for sheep
+                if full:
+                    file_energy = reader.energy()
+                    if abs(self.energy_Ws / file_energy - 1) >= 1e-9:
+                        # ⤷ needed error-margin because result may vary ~ 1e-16
+                        log.error(
+                            "EnergyProfiles max energy does not match file "
+                            f"({self.energy_Ws} vs {file_energy} in {self.data_path})."
+                        )
+                        return False
         except TypeError:
             log.error(f"EnergyProfile - hdf5-file could not be read ({self.data_path})")
             return False
@@ -147,10 +150,14 @@ class EnergyProfile(ShpModel):
 
     def exists(self, *, verbose: bool = False) -> bool:
         """Check if embedded file exists."""
-        found = self.data_path.exists()
-        if verbose and not found:
-            log.error(f"File not found! {self.data_path}")
-        return found
+        valid = self.data_path.exists()
+        if verbose and not valid:
+            log.error(f"EnergyProfile-File not found! {self.data_path}")
+            return False
+        if verbose and not valid:
+            log.error(f"EnergyProfile-Path is not a file! {self.data_path}")
+            return False
+        return valid
 
     @classmethod
     def derive_from_file(
@@ -421,15 +428,17 @@ class EnergyEnvironment(ContentModel):
         """Check if embedded files exists."""
         return all(profile.exists(verbose=verbose) for profile in self.energy_profiles)
 
-    def check(self) -> bool:
+    def check(self, *, full: bool = True) -> bool:
         """Check validity of embedded Energy-Profiles."""
-        return all(profile.check() for profile in self.energy_profiles)
+        return all(profile.check(full=full) for profile in self.energy_profiles)
 
     def check_mp(self) -> bool:
         """Check validity of embedded Energy-Profiles.
 
         More than one process speeds up checking large environments. The calling
         script then needs an `if __name__ == "__main__"`-guard.
+
+        Note: this will always do the full check!
         """
         from multiprocessing import Pool  # ruff: ignore[import-outside-top-level]
 

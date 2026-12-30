@@ -2,7 +2,10 @@
 
 ## v2026.12.4 unreleased
 
-- bump ver
+- model.check()
+  - has now `full`-parameter that does enable demanding tests (auto-enabled)
+  - EProfiles now do a read-tests that accesses the last index of datasets
+- model.exists() now also checks if path is a file
 
 ## v2026.12.3
 

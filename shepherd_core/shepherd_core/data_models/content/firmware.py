@@ -215,17 +215,20 @@ class Firmware(ContentModel, title="Firmware of Target"):
                     f"Firmware.data is not a Path (but type-property claims so) -> {self.name}"
                 )
                 return False
-            found = Path(self.data).exists()
-            if verbose and not found:
-                log.error(f"File not found! {self.data}")
-            return found
+            valid = Path(self.data).exists()
+            if verbose and not valid:
+                log.error(f"Firmware-File not found! {self.data}")
+                return False
+            valid &= Path(self.data).is_file()
+            if verbose and not valid:
+                log.error(f"Firmware-Path is not a File! {self.data}")
+                return False
+            return valid
         return True
 
-    def check(self) -> bool:
+    def check(self, *, full: bool = True) -> bool:  # ruff: ignore[unused-method-parameter]
         """Check if embedded file is still valid or unchanged."""
-        valid = True
-        if self.data_type in {FirmwareDType.path_hex, FirmwareDType.path_elf}:
-            valid &= isinstance(self.data, Path) and Path(self.data).exists()
+        valid = self.exists(verbose=False)
         if self.data_type in {FirmwareDType.base64_elf, FirmwareDType.base64_hex}:
             valid &= isinstance(self.data, str)
             # TODO: could also begin unpacking base64
