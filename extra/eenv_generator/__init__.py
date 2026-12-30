@@ -7,8 +7,9 @@ keeping the original timeframes identical.
 The scripts offer
 
 - static traces
+- stepped voltage-ramps (down, up, alternating) with constant current
 - random on-off-pattern with fixed periodic window-length and duty cycle
 - on-off-pattern with random on-duration and duty cycle
-- synthetic solar IV-surface - based on multivariat random walk
+- synthetic solar IV-surface - based on multivariate random walk
 
 """

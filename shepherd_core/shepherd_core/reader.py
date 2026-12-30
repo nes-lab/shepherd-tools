@@ -180,6 +180,9 @@ class Reader:
                 "Accessing large dataset on a 32bit-Arch? There are dragons in h5py!"
             )
             self.samples_n = min(2 ** (32 - 3), self.samples_n)
+            # TODO: the assumption is wrong! sheep can access larger index
+            #       but 1.5 * 2**30 was fine (all 3 DS)
+            #       it must have been the file-size (> 4GiB?)
         duration_raw = (
             (int(self.ds_time[self.samples_n - 1]) - int(self.ds_time[0]))
             if self.samples_n > 0

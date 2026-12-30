@@ -132,7 +132,10 @@ class Writer(Reader):
             )
             file_path = file_path_new
 
-        h5_args = {"libver": "latest", "rdcc_w0": 1} if h5_perf else {}
+        h5_args: dict[str, Any] = {"libver": "v114"}
+        # preferred would be v200 or latest, but sheep have old sys-libs (2026-12-28)
+        if h5_perf:
+            h5_args["rdcc_w0"] = 1
 
         # open file
         if self._modify:

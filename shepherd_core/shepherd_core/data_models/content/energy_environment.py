@@ -145,9 +145,12 @@ class EnergyProfile(ShpModel):
             return False
         return True
 
-    def exists(self) -> bool:
+    def exists(self, *, verbose: bool = False) -> bool:
         """Check if embedded file exists."""
-        return self.data_path.exists()
+        found = self.data_path.exists()
+        if verbose and not found:
+            log.error(f"File not found! {self.data_path}")
+        return found
 
     @classmethod
     def derive_from_file(
@@ -414,10 +417,21 @@ class EnergyEnvironment(ContentModel):
         with (output_path / "eenv.yaml").open("w", encoding="utf-8") as file:
             ryaml.dump(file, content)
 
-    def exists(self) -> bool:
+    def exists(self, *, verbose: bool = False) -> bool:
         """Check if embedded files exists."""
-        return all(profile.exists() for profile in self.energy_profiles)
+        return all(profile.exists(verbose=verbose) for profile in self.energy_profiles)
 
     def check(self) -> bool:
-        """Check validity of embedded Energy-Profile."""
+        """Check validity of embedded Energy-Profiles."""
         return all(profile.check() for profile in self.energy_profiles)
+
+    def check_mp(self) -> bool:
+        """Check validity of embedded Energy-Profiles.
+
+        More than one process speeds up checking large environments. The calling
+        script then needs an `if __name__ == "__main__"`-guard.
+        """
+        from multiprocessing import Pool  # ruff: ignore[import-outside-top-level]
+
+        with Pool() as pool:
+            return all(pool.imap_unordered(EnergyProfile.check, self.energy_profiles))

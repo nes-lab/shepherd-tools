@@ -5,7 +5,9 @@ import sys
 import time
 from abc import ABC
 from abc import abstractmethod
+from collections import deque
 from collections.abc import Callable
+from collections.abc import Iterator
 from contextlib import ExitStack
 from multiprocessing import Pool
 from pathlib import Path
@@ -23,7 +25,7 @@ from shepherd_core.exit_handler import activate_exit_handler
 from shepherd_core.logger import increase_verbose_level
 from shepherd_core.logger import log
 from shepherd_core.writer import Writer as ShepherdWriter
-from tqdm.auto import trange
+from tqdm.auto import tqdm
 
 # a static seed allows scaling up node count & duration of recordings without altering the dataset
 common_seed: int = 32220789340897324098232347119065234157809
@@ -77,7 +79,16 @@ def process_mp(worker_cfgs: list[tuple[Callable, dict[str, Any]]]) -> None:
 
         # TODO: at least windows is not exiting correctly
         activate_exit_handler(exit_pool)
-        pool.map(worker, worker_cfgs)
+
+        bar_cfgs = tqdm(
+            pool.imap_unordered(worker, worker_cfgs),
+            total=len(worker_cfgs),
+            desc="Cfgs",
+            unit="n",
+            position=1,
+            mininterval=1,
+        )
+        deque(bar_cfgs, maxlen=0)
 
     end_time = time.time()
     log.info("Done! Generation took %.2f s", end_time - start_time)
@@ -88,7 +99,14 @@ def process_sp(worker_cfgs: list[tuple[Callable, dict[str, Any]]]) -> None:
     increase_verbose_level(3)
     activate_exit_handler()
     log.info(f"Single processing {len(worker_cfgs)} jobs with debug-logging")
-    for cfg in worker_cfgs:
+    bar_cfgs = tqdm(
+        worker_cfgs,
+        desc="Cfgs",
+        unit="n",
+        position=1,
+        mininterval=1,
+    )
+    for cfg in bar_cfgs:
         worker(cfg)
 
 
@@ -108,6 +126,7 @@ class EEnvGenerator(ABC):
     """
 
     STEP_WIDTH: float = 1.0 / core_config.SAMPLERATE_SPS  # 10 us
+    show_progress: bool = True
 
     def __init__(
         self,
@@ -139,6 +158,17 @@ class EEnvGenerator(ABC):
     @abstractmethod
     def generate_iv_pairs(self, count: int) -> list[tuple[np.ndarray, np.ndarray]]:
         pass
+
+    def iter_chunk_times(self, duration: float, chunk_size: int) -> Iterator[np.ndarray]:
+        """Provide the timestamps for each chunk (with progress-bar)."""
+        chunk_duration = chunk_size * self.STEP_WIDTH
+        chunk_count = math.ceil(duration / chunk_duration)
+        times_per_chunk = np.arange(0, chunk_size) * self.STEP_WIDTH
+        for i in tqdm(
+            range(chunk_count), desc="Generating", leave=False, disable=not self.show_progress
+        ):
+            times_unfiltered = chunk_duration * i + times_per_chunk
+            yield times_unfiltered[np.where(times_unfiltered <= duration)]
 
     def generate_h5_files(self, file_paths: list[Path], duration: float, chunk_size: int) -> None:
         """Apply Generator to create valid shepherd files.
@@ -173,17 +203,9 @@ class EEnvGenerator(ABC):
                 writer.store_hostname(file_path.stem)
 
             log.debug("Generating energy environment...")
-            chunk_duration = chunk_size * self.STEP_WIDTH
-            chunk_count = math.ceil(duration / chunk_duration)
-            times_per_chunk = np.arange(0, chunk_size) * self.STEP_WIDTH
-
             start_time = time.time()
-            for i in trange(chunk_count, desc="Generating", leave=False):
-                times_unfiltered = chunk_duration * i + times_per_chunk
-                times = times_unfiltered[np.where(times_unfiltered <= duration)]
-                count = len(times)
-
-                iv_pairs = self.generate_iv_pairs(count=count)
+            for times in self.iter_chunk_times(duration, chunk_size):
+                iv_pairs = self.generate_iv_pairs(count=len(times))
 
                 for file, (voltages, currents) in zip(file_handles, iv_pairs, strict=True):
                     file.append_iv_data_si(times, voltages, currents)

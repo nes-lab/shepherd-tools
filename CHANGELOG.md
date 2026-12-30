@@ -1,6 +1,21 @@
 # History of Changes
 
-## v2026.12.2 unreleased
+## v2026.12.3 unreleased
+
+### Core-Lib
+
+- content.name can now be up to 60 chars (from 50)
+- fix sheep-compat of core-reader & -writer
+- add multiprocessing to the slowest model.check() -> to avoid drawbacks it was implemented in .check_mp()
+- add verbose mode to model.exists()
+
+### EEnvs
+
+- add eenv-generator for voltage-ramps
+- speed up eenv-generators for on-off-markov and multivariate-random-walk
+- speed up metadata generators for all eenv-generators and -converters (also add progressbar)
+
+## v2026.12.2
 
 - fix path-format (posix) in eenv fixtures
 - add new PathPosix type for models

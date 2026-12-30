@@ -4,6 +4,7 @@ from collections.abc import Callable
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
+from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ from shepherd_core.data_models.base.wrapper import Wrapper
 from shepherd_core.data_models.content import EnergyEnvironment
 from shepherd_core.data_models.content import EnergyProfile
 from shepherd_core.logger import log
+from tqdm.auto import tqdm
 
 # config
 
@@ -217,7 +219,7 @@ def get_worker_configs(
 
         files = input_dir.glob(str(params["node_glob"]))
 
-        output_dir = path_dir / new_name
+        output_dir = path_dir / "bonito" / new_name
         output_dir.mkdir(parents=True, exist_ok=True)
 
         for i, input_file in enumerate(files):
@@ -244,45 +246,56 @@ def create_meta_data(path_dir: Path = root_storage_default) -> None:
     Combines data from hdf5-files itself and manually added descriptive data.
     """
     wraps = []
-    for new_name, params in DATASETS.items():
-        storage_dir = path_dir / new_name
-        log.info("Processing %s", storage_dir)
-        eprofiles: list[EnergyProfile] = []
-        for file_path in storage_dir.glob("*.h5"):
-            eprofile = EnergyProfile.derive_from_file(file_path)
-            data_update = {
-                # pretend data is available on server already (will be copied)
-                "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
-                / file_path.relative_to(path_dir),
-                "data_2_copy": False,
-            }
-            eprofiles.append(eprofile.model_copy(deep=True, update=data_update))
+    with Pool() as pool:
+        for new_name, params in DATASETS.items():
+            storage_dir = path_dir / "bonito" / new_name
+            log.info("Processing %s", storage_dir)
+            file_paths = list(storage_dir.glob("*.h5"))
 
-        if isinstance(params["metadata"], dict):
-            timestamp = datetime.fromtimestamp(params["start"] / 1e9, tz=params["timezone"])
-            duration = timedelta(seconds=params["duration"] / 1e9)
-            params["metadata"]["timestamp"] = timestamp.isoformat(timespec="milliseconds")
-            params["metadata"]["duration"] = str(duration)
-            log.info(f"{new_name.ljust(30)}\t{timestamp}")
+            # imap() yields results in the order of file_paths
+            bar_eprofiles = tqdm(
+                pool.imap(EnergyProfile.derive_from_file, file_paths),
+                total=len(file_paths),
+                desc="environment",
+                unit="n",
+                mininterval=1,
+            )
+            eprofiles: list[EnergyProfile] = list(bar_eprofiles)
 
-        eenv = EnergyEnvironment(
-            name=new_name,
-            description=str(params["description"]),
-            comment=f"created with {path_file.relative_to(path_file.parents[2])}",
-            metadata=params["metadata"],
-            # NOTE: intentionally fails if fields are missing
-            energy_profiles=eprofiles,
-            owner="Ingmar",
-            group="NES_Lab",
-            visible2group=True,
-            visible2all=True,
-        )
-        wraps.append(
-            Wrapper(
-                datatype=EnergyEnvironment.__name__,
-                parameters=eenv.model_dump(exclude_none=True, mode="json"),
-            ).model_dump(mode="json", exclude_unset=True, exclude_defaults=True)
-        )
+            for file_path, eprofile in zip(file_paths, eprofiles, strict=True):
+                data_update = {
+                    # pretend data is available on server already (will be copied)
+                    "data_path": Path("/var/shepherd/content/eenv/nes_lab/")
+                    / file_path.relative_to(path_dir),
+                    "data_2_copy": False,
+                }
+                eprofiles.append(eprofile.model_copy(deep=True, update=data_update))
+
+            if isinstance(params["metadata"], dict):
+                timestamp = datetime.fromtimestamp(params["start"] / 1e9, tz=params["timezone"])
+                duration = timedelta(seconds=params["duration"] / 1e9)
+                params["metadata"]["timestamp"] = timestamp.isoformat(timespec="milliseconds")
+                params["metadata"]["duration"] = str(duration)
+                log.info(f"{new_name.ljust(30)}\t{timestamp}")
+
+            eenv = EnergyEnvironment(
+                name=new_name,
+                description=str(params["description"]),
+                comment=f"created with {path_file.relative_to(path_file.parents[2])}",
+                metadata=params["metadata"],
+                # NOTE: intentionally fails if fields are missing
+                energy_profiles=eprofiles,
+                owner="Ingmar",
+                group="NES_Lab",
+                visible2group=True,
+                visible2all=True,
+            )
+            wraps.append(
+                Wrapper(
+                    datatype=EnergyEnvironment.__name__,
+                    parameters=eenv.model_dump(exclude_none=True, mode="json"),
+                ).model_dump(mode="json", exclude_unset=True, exclude_defaults=True)
+            )
 
     with (path_dir / "_metadata_eenvs_bonito.yaml").open("w", encoding="utf-8") as fp:
         ryaml.dump(fp, wraps)
