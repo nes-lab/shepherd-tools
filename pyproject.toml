@@ -3,7 +3,7 @@
 # uv pip install .
 [project]
 name = "shepherd-tools"
-version = "2026.12.4"
+version = "2026.12.5"
 description = "Programming- and CLI-Interface for the h5-dataformat of the Shepherd-Testbed"
 readme = "README.md"
 
