@@ -1,6 +1,10 @@
 # History of Changes
 
-## v2026.12.4 unreleased
+## v2026.12.5 unreleased
+
+- pin current h5py-libver to v110 (constrained by sheep)
+
+## v2026.12.4
 
 - model.check()
   - has now `full`-parameter that does enable demanding tests (auto-enabled)
