@@ -39,7 +39,10 @@ class ContentModel(ShpModel):
         default_factory=id_default,
     )
     name: NameStr
-    """ ⤷ name of virtual content, models can be queried by this slug."""
+    """ ⤷ name of virtual content, models can be (also) queried by this slug."""
+
+    # TODO: add hash of the content? if applicable (fw, eenv)
+
     description: Annotated[SafeStr | None, Field(description="Required when public")] = None
     comment: SafeStr | None = None
     created: datetime = Field(default_factory=datetime.now)
